@@ -26,9 +26,9 @@ This system operates as a "virtual student." Given a student's details, it selec
 
 ## Prerequisites
 
-Ensure you have the following installed on your host machine:
+Ensure you have Docker installed on your host machine:
 * [Docker](https://docs.docker.com/get-docker/)
-* [Docker Compose](https://docs.docker.com/compose/install/)
+
 
 *(Note: OS-level dependencies like `graphviz` are handled automatically inside the Docker container).*
 
