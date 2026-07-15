@@ -1,0 +1,98 @@
+"""
+FastAPI application — DBMS Lab Assignment Generator.
+Serves the form UI and orchestrates the full compilation pipeline.
+"""
+
+from __future__ import annotations
+
+import io
+import re
+import zipfile
+from pathlib import Path
+
+from fastapi import FastAPI, Form, Request
+from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.templating import Jinja2Templates
+
+from app.er_diagram import generate_er_diagram_svg
+from app.pdf_generator import generate_pdf
+from app.pipeline import run_pipeline
+
+app = FastAPI(title="DBMS Lab Assignment Generator")
+templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+
+
+@app.get("/", response_class=HTMLResponse)
+async def index(request: Request):
+    """Serve the student submission form."""
+    return templates.TemplateResponse("index.html", {"request": request, "error": None})
+
+
+@app.post("/generate")
+async def generate_assignment(
+    request: Request,
+    student_name: str = Form(...),
+    roll_number: str = Form(...),
+    student_class: str = Form(...),
+):
+    """
+    Run the full pipeline: SQL execution → PDF + SVG → ZIP download.
+    Randomly assigns one of 30 database domains per submission.
+    """
+    student_name = student_name.strip()
+    roll_number = roll_number.strip()
+    student_class = student_class.strip()
+
+    if not student_name or not roll_number or not student_class:
+        return templates.TemplateResponse(
+            "index.html",
+            {"request": request, "error": "All fields are required."},
+            status_code=400,
+        )
+
+    try:
+        output = run_pipeline(student_name, roll_number, student_class)
+
+        pdf_bytes = generate_pdf(
+            student_name=student_name,
+            roll_number=roll_number,
+            student_class=student_class,
+            domain_name=output.domain_name,
+            results=output.results,
+            connection_id=output.connection_id,
+        )
+
+        svg_content = generate_er_diagram_svg(output.domain)
+
+        safe_roll = re.sub(r"[^a-zA-Z0-9_-]", "_", roll_number)
+        pdf_name = f"{safe_roll}_mysql_lab.pdf"
+        svg_name = f"{safe_roll}_er_diagram.svg"
+        zip_name = f"{safe_roll}_lab_assignment.zip"
+
+        zip_buffer = io.BytesIO()
+        with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr(pdf_name, pdf_bytes)
+            zf.writestr(svg_name, svg_content)
+
+        zip_buffer.seek(0)
+
+        return StreamingResponse(
+            zip_buffer,
+            media_type="application/zip",
+            headers={
+                "Content-Disposition": f'attachment; filename="{zip_name}"'
+            },
+        )
+
+    except Exception as exc:
+        return templates.TemplateResponse(
+            "index.html",
+            {"request": request, "error": f"Pipeline error: {exc}"},
+            status_code=500,
+        )
+
+
+@app.get("/health")
+async def health():
+    """Health check endpoint for Docker."""
+    return {"status": "ok"}
