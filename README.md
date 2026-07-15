@@ -60,6 +60,7 @@ To completely destroy the project's runtime footprint (including the database vo
 ```Bash
 docker-compose down -v --rmi all --remove-orphans
 ```
+ Or you can just delete it from the Docker Desktop application that is active.
 
 ## Usage Flow
 
