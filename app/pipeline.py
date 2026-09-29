@@ -150,9 +150,11 @@ def run_pipeline(
     roll_number: str,
     student_class: str,
     domain_key: str | None = None,
+    num_rows: int = 10,
+    num_tables: int = 4,
 ) -> PipelineOutput:
     """
-    Execute the full 18-task pipeline for one student submission.
+    Execute the full pipeline for one student submission.
     Randomly assigns a domain if not specified.
     """
     available = list(DOMAIN_SCHEMAS.keys())
@@ -188,14 +190,24 @@ def run_pipeline(
     )
 
     main_tables = get_main_tables(domain)
-    t0, t1, t2, t3 = main_tables[0], main_tables[1], main_tables[2], main_tables[3]
+    # limit tables to num_tables if possible
+    main_tables = main_tables[:max(num_tables, 1)] 
+    
+    # Safe unpacking if num_tables < 4
+    t0 = main_tables[0]
+    t1 = main_tables[1] if len(main_tables) > 1 else t0
+    t2 = main_tables[2] if len(main_tables) > 2 else t1
+    t3 = main_tables[3] if len(main_tables) > 3 else t2
+    
     dummy = domain["dummy_table"]
     dummy_name = dummy["name"]
 
     # ===================================================================
-    # TASK 1 — Create minimum 4 tables with PK and FK
+    # TASK 1 — Create tables with PK and FK
     # ===================================================================
     create_sqls = build_task1_create_statements(domain)
+    # limit to num_tables
+    create_sqls = create_sqls[:max(num_tables, 1)]
     for i, create_sql in enumerate(create_sqls):
         tname = main_tables[i]["name"]
         role = "Parent table" if i == 0 else ("Linked table" if main_tables[i]["foreign_keys"] else "table")
@@ -209,10 +221,10 @@ def run_pipeline(
         _run(executor, "SHOW TABLES;", "-- Verify table creation", results)
 
     # ===================================================================
-    # TASK 2 — Insert exactly 10 records into each of 4 tables
+    # TASK 2 — Insert records
     # ===================================================================
-    insert_banners = section_banner("B.2 INSERT RECORDS (10 Records Per Table)")
-    table_data, _insert_sqls = populate_all_tables(domain_key, seed)
+    insert_banners = section_banner(f"B.2 INSERT RECORDS ({num_rows} Records Per Table)")
+    table_data, _insert_sqls = populate_all_tables(domain_key, seed, num_rows=num_rows)
 
     main_names = {t["name"] for t in main_tables}
     first_insert = True

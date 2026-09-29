@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - DBMS Generator</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f7f6; padding: 2rem; color: #333; }
+        .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { font-size: 1.8rem; margin-bottom: 1rem; color: #2c3e50; }
+        .stats { display: flex; gap: 1rem; margin-top: 2rem; }
+        .stat-card { flex: 1; background: #3498db; color: #fff; padding: 1.5rem; border-radius: 8px; text-align: center; }
+        .stat-card h3 { margin: 0 0 0.5rem 0; font-size: 1.2rem; }
+        .stat-card p { margin: 0; font-size: 2rem; font-weight: bold; }
+        .nav { margin-bottom: 1rem; }
+        .nav a { color: #3498db; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="/">&larr; Back to Generator</a>
+        </div>
+        <h1>Admin Dashboard</h1>
+        <p>Overview of system usage and revenue.</p>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <p>{{ users_count }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Generations</h3>
+                <p>{{ generations_count }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Revenue</h3>
+                <p>${{ "%.2f"|format(total_revenue) }}</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

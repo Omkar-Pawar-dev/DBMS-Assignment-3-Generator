@@ -239,12 +239,12 @@ def build_insert_sql(table: dict, rows: list[dict]) -> str:
     )
 
 
-def populate_all_tables(domain_key: str, seed: int) -> tuple[list[tuple[dict, list[dict]]], list[str]]:
+def populate_all_tables(domain_key: str, seed: int, num_rows: int = 10, domain_dict: dict | None = None) -> tuple[list[tuple[dict, list[dict]]], list[str]]:
     """
-    Generate 10 rows for each of the 5 tables in FK-safe order.
+    Generate `num_rows` rows for each of the tables in FK-safe order.
     Returns (table_rows_pairs, insert_sql_statements).
     """
-    domain = DOMAIN_SCHEMAS[domain_key]
+    domain = domain_dict if domain_dict else DOMAIN_SCHEMAS[domain_key]
     fake = build_faker(seed)
     ordered_tables = get_insert_order(domain)
 
@@ -253,13 +253,13 @@ def populate_all_tables(domain_key: str, seed: int) -> tuple[list[tuple[dict, li
     sql_statements: list[str] = []
 
     for table in ordered_tables:
-        rows = generate_insert_rows(fake, table, count=10, fk_pools=fk_pools)
+        rows = generate_insert_rows(fake, table, count=num_rows, fk_pools=fk_pools)
         table_data.append((table, rows))
 
-        # Build FK pool from generated auto-increment IDs (1..10 per table)
+        # Build FK pool from generated auto-increment IDs (1..num_rows per table)
         pk_cols = [c for c in table["columns"] if c.get("primary_key")]
         if pk_cols:
-            fk_pools[table["name"]] = list(range(1, 11))
+            fk_pools[table["name"]] = list(range(1, num_rows + 1))
 
         sql_statements.append(build_insert_sql(table, rows))
 
