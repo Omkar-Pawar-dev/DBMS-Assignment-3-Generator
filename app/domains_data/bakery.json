@@ -1,0 +1,241 @@
+{
+  "display_name": "Bakery Management",
+  "main_tables": [
+    {
+      "name": "bakeries",
+      "columns": [
+        {
+          "name": "bakery_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "bakery_name",
+          "type": "VARCHAR(120)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "city",
+          "type": "VARCHAR(80)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "star_rating",
+          "type": "TINYINT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "pastries",
+      "columns": [
+        {
+          "name": "pastry_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "bakery_id",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "pastry_name",
+          "type": "VARCHAR(100)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "price",
+          "type": "DECIMAL(8,2)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": [
+        {
+          "column": "bakery_id",
+          "references_table": "bakeries",
+          "references_column": "bakery_id"
+        }
+      ]
+    },
+    {
+      "name": "bakery_customers",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "full_name",
+          "type": "VARCHAR(100)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(120)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": true,
+          "default": null
+        },
+        {
+          "name": "phone",
+          "type": "VARCHAR(20)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "bakery_orders",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "pastry_id",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "customer_id",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "order_date",
+          "type": "DATE",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "quantity",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "total_amount",
+          "type": "DECIMAL(10,2)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": [
+        {
+          "column": "pastry_id",
+          "references_table": "pastries",
+          "references_column": "pastry_id"
+        },
+        {
+          "column": "customer_id",
+          "references_table": "bakery_customers",
+          "references_column": "customer_id"
+        }
+      ]
+    }
+  ],
+  "dummy_table": {
+    "name": "recipe_notes",
+    "columns": [
+      {
+        "name": "note_id",
+        "type": "INT",
+        "primary_key": false,
+        "auto_increment": false,
+        "not_null": false,
+        "unique": false,
+        "default": null
+      },
+      {
+        "name": "note_text",
+        "type": "VARCHAR(200)",
+        "primary_key": false,
+        "auto_increment": false,
+        "not_null": false,
+        "unique": false,
+        "default": null
+      },
+      {
+        "name": "noted_on",
+        "type": "DATE",
+        "primary_key": false,
+        "auto_increment": false,
+        "not_null": false,
+        "unique": false,
+        "default": null
+      }
+    ],
+    "foreign_keys": []
+  }
+}

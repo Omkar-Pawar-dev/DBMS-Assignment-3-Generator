@@ -252,12 +252,16 @@ def build_insert_sql(table: dict, rows: list[dict]) -> str:
     )
 
 
-def populate_all_tables(domain_key: str, seed: int) -> tuple[list[tuple[dict, list[dict]]], list[str]]:
+def populate_all_tables(
+    domain_key: str,
+    seed: int,
+    domain: dict | None = None,
+) -> tuple[list[tuple[dict, list[dict]]], list[str]]:
     """
     Generate 10 rows for each of the 5 tables in FK-safe order.
     Returns (table_rows_pairs, insert_sql_statements).
     """
-    domain = DOMAIN_SCHEMAS[domain_key]
+    domain = domain if domain is not None else DOMAIN_SCHEMAS[domain_key]
     fake = build_faker(seed)
     ordered_tables = get_insert_order(domain)
 

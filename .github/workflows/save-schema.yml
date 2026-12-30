@@ -1,0 +1,84 @@
+name: Save Custom Schema
+
+on:
+  workflow_dispatch:
+    inputs:
+      domain_key:
+        description: "Snake_case domain key (filename under app/domains_data/)"
+        required: true
+        type: string
+      schema_json:
+        description: "Validated JSON schema payload"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  save-schema:
+    name: Validate & Commit Custom Domain Schema
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout dev branch
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+          token: ${{ secrets.PROMOTE_TOKEN || github.token }}
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Write normalized domain JSON
+        env:
+          DOMAIN_KEY: ${{ inputs.domain_key }}
+          SCHEMA_JSON: ${{ inputs.schema_json }}
+        run: |
+          python - << 'EOF'
+          import json
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          domain_key = os.environ["DOMAIN_KEY"].strip()
+          if not re.match(r"^[a-z][a-z0-9_]{1,48}$", domain_key):
+              print(f"ERROR: Invalid domain key: {domain_key!r}", file=sys.stderr)
+              sys.exit(1)
+
+          target = Path("app/domains_data") / f"{domain_key}.json"
+          if target.exists():
+              print(f"Schema '{domain_key}' already exists; skipping overwrite.")
+              sys.exit(0)
+
+          raw = json.loads(os.environ["SCHEMA_JSON"])
+          target.write_text(
+              json.dumps(raw, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+          print(f"Wrote {target}")
+          EOF
+
+      - name: Validate all domain JSON schemas
+        run: python -m app.domains
+
+      - name: Commit and push to dev
+        env:
+          DOMAIN_KEY: ${{ inputs.domain_key }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add "app/domains_data/${DOMAIN_KEY}.json"
+          if git diff --cached --quiet; then
+            echo "No new schema changes to commit."
+            exit 0
+          fi
+
+          git commit -m "feat(domains): add community schema '${DOMAIN_KEY}'"
+          git push origin dev

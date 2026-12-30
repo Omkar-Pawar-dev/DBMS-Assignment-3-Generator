@@ -14,6 +14,11 @@ from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 
+from app.custom_schema import (
+    CUSTOM_DOMAIN_OPTION,
+    dispatch_save_schema_workflow,
+    parse_custom_schema,
+)
 from app.domains import DOMAIN_SCHEMAS
 from app.er_diagram import generate_er_diagram_svg
 from app.pdf_generator import generate_pdf
@@ -48,17 +53,24 @@ async def generate_assignment(
     student_class: str = Form(...),
     seed: str = Form(""),
     domain_key: str = Form(""),
+    custom_schema: str = Form(""),
+    custom_schema_mode: str = Form("json"),
+    custom_schema_name: str = Form(""),
+    save_schema: str = Form(""),
 ):
     """
     Run the full pipeline: SQL execution → PDF + SVG → ZIP download.
     Randomization is controlled strictly by `seed` (independent of student details).
     If `domain_key` is provided, uses that domain with seed-driven mock data.
+    If `domain_key == "__custom__"`, parses/validates `custom_schema` and optionally
+    dispatches the `save-schema.yml` GitHub Actions workflow.
     """
     student_name = student_name.strip()
     roll_number = roll_number.strip()
     student_class = student_class.strip()
     seed = seed.strip()
     domain_key = domain_key.strip()
+    should_save = save_schema.lower() in ("1", "true", "on", "yes")
 
     if not student_name or not roll_number or not student_class:
         return templates.TemplateResponse(
@@ -67,7 +79,24 @@ async def generate_assignment(
             status_code=400,
         )
 
-    if domain_key and domain_key not in DOMAIN_SCHEMAS:
+    custom_domain: dict | None = None
+    effective_domain_key: str | None = domain_key or None
+    save_status = ""
+
+    if domain_key == CUSTOM_DOMAIN_OPTION:
+        try:
+            effective_domain_key, custom_domain = parse_custom_schema(
+                custom_schema,
+                mode=custom_schema_mode,
+                display_name=custom_schema_name,
+            )
+        except ValueError as exc:
+            return templates.TemplateResponse(
+                "index.html",
+                {"request": request, "error": str(exc), "domains": _domain_options()},
+                status_code=400,
+            )
+    elif domain_key and domain_key not in DOMAIN_SCHEMAS:
         return templates.TemplateResponse(
             "index.html",
             {"request": request, "error": "Selected domain is invalid.", "domains": _domain_options()},
@@ -79,9 +108,13 @@ async def generate_assignment(
             student_name,
             roll_number,
             student_class,
-            domain_key=domain_key or None,
+            domain_key=effective_domain_key,
             seed_key=seed,
+            custom_domain=custom_domain,
         )
+
+        if custom_domain is not None and should_save and effective_domain_key:
+            save_status = dispatch_save_schema_workflow(effective_domain_key, custom_domain)
 
         pdf_bytes = generate_pdf(
             student_name=student_name,
@@ -106,13 +139,18 @@ async def generate_assignment(
 
         zip_buffer.seek(0)
 
+        headers = {
+            "Content-Disposition": f'attachment; filename="{zip_name}"',
+            "X-Generation-Seed": output.seed_key,
+            "X-Domain-Key": output.domain_key,
+        }
+        if save_status:
+            headers["X-Schema-Save-Status"] = save_status
+
         return StreamingResponse(
             zip_buffer,
             media_type="application/zip",
-            headers={
-                "Content-Disposition": f'attachment; filename="{zip_name}"',
-                "X-Generation-Seed": output.seed_key,
-            },
+            headers=headers,
         )
 
     except Exception as exc:
