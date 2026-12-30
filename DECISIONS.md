@@ -33,3 +33,7 @@
 ## 2026-12-30 — Custom User Schemas & Direct-to-`dev` GitHub Actions Save
 - **Decision:** Add `Custom schema…` in the existing Domain dropdown supporting visual Builder, JSON paste/upload, and SQL `CREATE TABLE` paste—all normalized/validated server-side without mutating global `DOMAIN_SCHEMAS`. When the user ticks **Save your schema to the public repository**, the backend triggers `.github/workflows/save-schema.yml` (`workflow_dispatch`) using a server-side `GITHUB_TOKEN` (fine-grained PAT with `Actions: Read and write`), committing valid new schemas directly to `dev` (never overwriting existing domains).
 - **Why:** Keeps the main screen uncluttered, avoids exposing credentials to the browser, degrades gracefully (`skipped_no_token`) when `GITHUB_TOKEN` isn't configured, and uses `dev` as the single gated source of truth before promotion to `main`.
+
+## 2026-12-30 — Light Theme: Warm Ivory & Forest Sage
+- **Decision:** Replace the dark charcoal UI with a light editorial palette (sunlit `#faf9f6` paper background, crisp white card, `#0f766e` forest-sage accents, `Instrument Serif` + `Plus Jakarta Sans` + `JetBrains Mono`).
+- **Why:** User preferred a bright, refined aesthetic over the dark theme while keeping the single-column centered layout uncluttered.

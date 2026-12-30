@@ -1,7 +1,7 @@
 # User Flows
 
 ## 1. Submit Student Details & Generate Assignment ZIP
-- **Entry:** `GET /` renders `app/templates/index.html` (minimal centered charcoal-graphite card with subtle emerald 3D cube mark and gentle pointer tilt).
+- **Entry:** `GET /` renders `app/templates/index.html` (light Warm Ivory & Forest Sage editorial hero above a crisp floating white card with subtle 3D cube badge, dynamic `{{ domains|length }}` eyebrow pill, and gentle pointer tilt/glare).
 - **Inputs:** `student_name` (min 2 chars), `roll_number` (2–25 alphanumeric/`_`/`-`/space), `student_class` (min 2 chars), `seed` (auto-populated with a fresh random hex token on load, customizable, with a **Randomize** button and replication note), and optional `domain_key` dropdown (`Random (from seed)`, `Custom schema…`, or any of the 50 built-in domains). Validation errors appear only after interaction (`:user-invalid` + synced `aria-invalid` / `aria-describedby` + polite live announcer).
 - **Custom Schema Flow:** Selecting `Custom schema…` reveals a compact panel with **Builder | JSON | SQL** tabs (plus **Load sample** and **Upload `.json`** helpers) and an optional **Save your schema to the public repository** checkbox. On submit, the server validates and runs the schema in isolation without mutating built-in domains; if saving is checked, it triggers `.github/workflows/save-schema.yml` (`workflow_dispatch`) to validate and commit the JSON to `dev`, reporting status in the confirmation banner (`X-Schema-Save-Status`).
 - **Randomization:** Only `seed` determines the mock data, connection ID, and (when `domain_key` is blank) the chosen domain via SHA-256. Name, roll number, and class never affect generation.
