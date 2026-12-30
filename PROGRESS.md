@@ -8,7 +8,8 @@
 | 1 | `.gitignore`, Railway config (`railway.toml`), dynamic `${PORT:-8000}` in `Dockerfile`, optional TLS in `app/sql_executor.py` | `main` | `8be8ac3` | `py_compile` passed | Pushed to `origin/main`; deployed on Railway (web live; needs MySQL env vars on Railway) |
 | 2 | GitHub Actions CI/CD workflow (`.github/workflows/ci-cd.yml`) for `dev` and `main` | `feat/cicd-pipeline` -> `dev` | `f237be1` (merge `26d864c`) | YAML valid; `compileall -q app` passed (`0`) | Local on `dev` (awaiting explicit push approval) |
 | 3 | Add `dev`-only handover logs (`PROGRESS.md`, `DECISIONS.md`, `USER_FLOWS.md`) | `docs/handover-logs` -> `dev` | `6266954` (merge `4e0b2fc`) | Markdown audit | Local-only on `dev` (excluded from public `main`) |
-| 4 | Auto-promote production-only files from `origin/dev` to `main` after CI passes | `feat/auto-promote-dev-to-main` -> `dev` | *pending commit* | YAML valid; `compileall -q app` passed | Local on `dev` (awaiting explicit push approval) |
+| 4 | Auto-promote production-only files from `origin/dev` to `main` after CI passes | `feat/auto-promote-dev-to-main` -> `dev` | `3682447` (merge `d3b6da9`) | YAML valid; `test-and-merge.ps1` passed | Pushed to `origin/dev` |
+| 5 | Strip local `localhost`/`rootpass` fallbacks & `docker-compose.yml` during promotion to `main` | `fix/strip-prod-fallbacks` -> `dev` | *pending commit* | YAML valid; patcher dry-run passed | Local on `dev` (awaiting explicit push approval) |
 
 ## Standing Policies
 
@@ -42,12 +43,20 @@
 - Created `PROGRESS.md`, `DECISIONS.md`, and `USER_FLOWS.md` on `docs/handover-logs` and merged `--no-ff` into `dev`.
 - Audited git history against `main` (`8be8ac3`, `bbde8a2`).
 
-### Step 4 — Auto-Promote Production Files (`dev` -> `main`)
+### Step 4 — Auto-Promote Production Files (`dev` -> `main`) (`3682447`, merged as `d3b6da9`)
 - Added `promote-to-main` job to `.github/workflows/ci-cd.yml` (plus `concurrency` group).
 - Runs only on `push` to `dev` after `lint-and-build`, `integration-test`, and `docker-build` all pass.
 - Syncs the tracked tree from `origin/dev` onto `main`, removes dev-only paths (`PROGRESS.md`, `DECISIONS.md`, `USER_FLOWS.md`, `SPEC.md`, `.cursor`, `tests`, `scripts/test-and-merge.ps1`, `scripts/push-dev.ps1`), commits only if production files changed, and pushes `origin/main`.
 - Uses `secrets.PROMOTE_TOKEN || github.token` so it works immediately without extra secrets and upgrades cleanly if a PAT is added to trigger a separate Actions run on `main`.
 - Local offline helper `scripts/test-and-merge.ps1` stays excluded via `.git/info/exclude`.
+- **Pushed:** `d3b6da9` -> `origin/dev`.
+
+### Step 5 — Strip Local Fallbacks on `main`
+- Updated `promote-to-main` in `.github/workflows/ci-cd.yml` to:
+  1. Remove `docker-compose.yml` from `main` (local `rootpass`/`localhost` config stays on `dev` only).
+  2. Replace `localhost`/`3306`/`root`/`rootpass` defaults in `app/sql_executor.py` on `main` with strict required environment variable checks raising `RuntimeError` if any of `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD` is missing.
+  3. Compile `app/sql_executor.py` and fail promotion if `localhost`, `rootpass`, or `127.0.0.1` appears anywhere in `app/`.
+- `dev` keeps the local fallbacks and `docker-compose.yml` untouched so running locally on Omkar's device still works out of the box.
 
 ## Future Evolution Agenda
 

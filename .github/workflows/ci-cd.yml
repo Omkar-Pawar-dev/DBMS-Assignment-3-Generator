@@ -187,12 +187,56 @@ jobs:
             "SPEC.md"
             ".cursor"
             "tests"
+            "docker-compose.yml"
             "scripts/test-and-merge.ps1"
             "scripts/push-dev.ps1"
           )
           for path in "${DEV_ONLY_PATHS[@]}"; do
             git rm -rf --ignore-unmatch --quiet "$path"
           done
+
+          # Strip local-dev MySQL fallbacks from app/sql_executor.py so main requires real env vars
+          python - << 'EOF'
+          from pathlib import Path
+          import sys
+
+          path = Path("app/sql_executor.py")
+          text = path.read_text(encoding="utf-8")
+
+          indent = "        "
+          old_block = "\n".join([
+              indent + 'self.host = os.getenv("MYSQL_HOST", "localhost")',
+              indent + 'self.port = int(os.getenv("MYSQL_PORT", "3306"))',
+              indent + 'self.user = os.getenv("MYSQL_USER", "root")',
+              indent + 'self.password = os.getenv("MYSQL_PASSWORD", "rootpass")',
+          ])
+          new_block = "\n".join([
+              indent + 'required_vars = ("MYSQL_HOST", "MYSQL_PORT", "MYSQL_USER", "MYSQL_PASSWORD")',
+              indent + 'missing = [k for k in required_vars if not os.getenv(k, "").strip()]',
+              indent + 'if missing:',
+              indent + '    raise RuntimeError(',
+              indent + '        f"Missing required MySQL environment variable(s): {\', \'.join(missing)}"',
+              indent + '    )',
+              indent + 'self.host = os.environ["MYSQL_HOST"].strip()',
+              indent + 'self.port = int(os.environ["MYSQL_PORT"].strip())',
+              indent + 'self.user = os.environ["MYSQL_USER"].strip()',
+              indent + 'self.password = os.environ["MYSQL_PASSWORD"]',
+          ])
+
+          if old_block not in text:
+              print("ERROR: Expected dev fallback block not found in app/sql_executor.py", file=sys.stderr)
+              sys.exit(1)
+
+          path.write_text(text.replace(old_block, new_block, 1), encoding="utf-8")
+          print("Stripped local-dev MySQL fallbacks from app/sql_executor.py")
+          EOF
+
+          # Compile and verify no local fallbacks remain in app/ before committing to main
+          python -m py_compile app/sql_executor.py
+          if grep -rnE "localhost|rootpass|127\.0\.0\.1" app/; then
+            echo "ERROR: Local fallback string leaked into app/ for main!" >&2
+            exit 1
+          fi
 
           git add -A
 
