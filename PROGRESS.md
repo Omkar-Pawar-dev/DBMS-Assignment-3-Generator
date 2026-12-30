@@ -22,7 +22,8 @@
 | 15 | Add in-process FIFO generation queue (`MAX_CONCURRENT_JOBS=1`) + `GET /queue/status` + live UI queue position | `feat/generation-queue` -> `dev` | `5000b9c` (merge `042d41b`) | `compileall`, FIFO/overflow/cancel async tests, `node --check`, fallback scan | Pushed to `origin/dev` |
 | 16 | Full UX polish: standalone CSS (no Tailwind CDN), streamlined card + collapsible customize panel, Copy Seed, live idle queue status, post-download receipt, roomy custom schema `<dialog>` with plain-English builder/FK picker/draft guard, and PDF/ER preview in guide modal | `feat/ux-polish-complete` -> `dev` | `bbe24c3` (merge `2e0139f`) | `compileall`, `python -m app.domains` (51/51), `node --check`, CSS brace check, Jinja render, fallback scan | Local on `dev` (awaiting push approval) |
 | 17 | Add client-side option to download as single `.zip` or two individual files (`.pdf` + `.svg`) + receipt download buttons | `feat/download-zip-or-individual` -> `dev` | `05c610d` (merge `afb1a62`) | `node --check`, real Python `ZIP_DEFLATED` extraction test via Node, Jinja render | Local on `dev` (awaiting push approval) |
-| 18 | Move "How it works" to top-right header pill and add understated footer "Privacy & Terms" modal (data privacy + responsible use disclaimer) | `feat/privacy-and-header-guide` -> `dev` | *pending commit* | `node --check`, header/footer separation & Jinja render check | Local on `dev` (awaiting push approval) |
+| 18 | Move "How it works" to top-right header pill and add understated footer "Privacy & Terms" modal (data privacy + responsible use disclaimer) | `feat/privacy-and-header-guide` -> `dev` | `bf19a56` (merge `deed1d5`) | `node --check`, header/footer separation & Jinja render check | Local on `dev` (awaiting push approval) |
+| 19 | Add live pre-download PDF & ER Diagram preview modal (wide `<dialog>` with Blob URL iframe/SVG tabs + zero extra server runs) | `feat/pdf-preview-modal` -> `dev` | *pending commit* | `node --check`, all 78 `getElementById` checks & Jinja render | Local on `dev` (awaiting push approval) |
 
 ## Standing Policies
 
@@ -142,9 +143,14 @@
 - Implemented a zero-dependency client-side ZIP extractor (`extractZipFiles`) using `DataView` + browser `DecompressionStream("deflate-raw")`, so splitting `.pdf` and `.svg` requires **zero extra MySQL runs or server RAM**. Gracefully falls back to downloading `.zip` if unsupported.
 - Added **Download PDF**, **Download ER SVG**, and **Download ZIP** buttons directly on the post-download **Receipt** view so users can always grab any format immediately without re-running the pipeline.
 
-### Step 18 — Header Guide Placement & Privacy / Responsible Use Modal
+### Step 18 — Header Guide Placement & Privacy / Responsible Use Modal (`bf19a56`, merged as `deed1d5`)
 - Moved **How it works** out of the footer into a clean top-right pill button beside **Pause motion** in `app/templates/index.html`.
 - Added an understated **Privacy & Terms** button in the footer (kept separate from **How it works**) opening a native `<dialog>` modal covering in-memory privacy, intended learning/reference use, and sole-user responsibility / liability disclaimer in approachable language.
+
+### Step 19 — Live Pre-Download PDF & ER Diagram Preview
+- Added a **Preview** button right beside **Generate Assignment** (and a **Preview PDF** button on the Receipt screen) in `app/templates/index.html`.
+- Clicking **Preview** runs the exact same queued generation flow without auto-downloading, extracts the PDF and ER SVG client-side, and opens a wide `<dialog id="preview-modal">` with **PDF | ER Diagram** tabs (`<iframe>` Blob URL for the real PDF + `<img>` Blob URL for the SVG) and one-click **Download PDF**, **Download ER SVG**, and **Download ZIP** buttons.
+- Revokes Blob URLs cleanly on regeneration and **Generate another** to prevent browser memory leaks.
 
 ## Future Evolution Agenda
 
