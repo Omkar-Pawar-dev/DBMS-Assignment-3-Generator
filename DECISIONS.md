@@ -13,6 +13,7 @@
 - **Decision:** Keep `PROGRESS.md`, `DECISIONS.md`, and `USER_FLOWS.md` on `dev` only, excluded from public `main`.
 - **Why:** Keeps the public repository focused on application code while preserving full cross-chat handover context on `dev`.
 
-## 2026-12-30 — CD Mechanism: Railway Native GitHub Integration + Wait for CI
-- **Decision:** Use Railway's built-in GitHub auto-deploy gated by **Wait for CI** instead of a `RAILWAY_TOKEN` CLI deploy step in GitHub Actions.
-- **Why:** Avoids managing extra secrets while ensuring broken commits never deploy to production.
+## 2026-12-30 — CD Mechanism: Automated `dev` -> `main` Production Promotion + Railway CD
+- **Decision:** On `push` to `dev`, after `lint-and-build`, `integration-test`, and `docker-build` all pass, the `promote-to-main` job copies the tree from `origin/dev` onto `main`, strips dev-only paths (`PROGRESS.md`, `DECISIONS.md`, `USER_FLOWS.md`, `SPEC.md`, `.cursor`, `tests`, local helper scripts), commits only when production files differ, and pushes `origin main`.
+- **Why:** Keeps all dev/agent docs intact on local & online `dev`, keeps `main` strictly production-ready, and automates promotion with zero manual cherry-picking.
+- **Note on `GITHUB_TOKEN`:** GitHub Actions does not trigger a second workflow run when `GITHUB_TOKEN` pushes to `main`. By default Railway deploys `main` immediately because `dev` CI already gated the promotion; adding an optional `PROMOTE_TOKEN` secret (fine-grained PAT with `contents: write`) enables a second Actions run on `main` as well.
