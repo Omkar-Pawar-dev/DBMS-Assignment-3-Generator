@@ -29,3 +29,7 @@
 ## 2026-12-30 — Data-Driven Domain Registry (`app/domains_data/*.json`)
 - **Decision:** Split the 2,095-line monolithic `app/domains.py` into per-domain JSON files under `app/domains_data/<key>.json`, auto-loaded and validated at startup and via `python -m app.domains` in CI.
 - **Why:** Adding a new domain now only requires dropping in one small JSON file (no touching Python code or hardcoded `== 50` assertions), while keeping `DOMAIN_SCHEMAS` and all helper APIs unchanged for the rest of the app.
+
+## 2026-12-30 — Custom User Schemas & Direct-to-`dev` GitHub Actions Save
+- **Decision:** Add `Custom schema…` in the existing Domain dropdown supporting visual Builder, JSON paste/upload, and SQL `CREATE TABLE` paste—all normalized/validated server-side without mutating global `DOMAIN_SCHEMAS`. When the user ticks **Save your schema to the public repository**, the backend triggers `.github/workflows/save-schema.yml` (`workflow_dispatch`) using a server-side `GITHUB_TOKEN` (fine-grained PAT with `Actions: Read and write`), committing valid new schemas directly to `dev` (never overwriting existing domains).
+- **Why:** Keeps the main screen uncluttered, avoids exposing credentials to the browser, degrades gracefully (`skipped_no_token`) when `GITHUB_TOKEN` isn't configured, and uses `dev` as the single gated source of truth before promotion to `main`.

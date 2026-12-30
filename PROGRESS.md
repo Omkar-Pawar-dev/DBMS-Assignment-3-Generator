@@ -15,7 +15,8 @@
 | 8 | Declutter UI to minimal centered 3D card + on-demand `<dialog>` guide + refined charcoal/emerald palette | `fix/minimal-3d-ui` -> `dev` | `480dc36` (merge `a618254`) | `NO_FALLBACK_LEAK`; `node --check` passed | Pushed to `origin/dev` (promoted to `main` as `fea368e`) |
 | 9 | Expand domains 30 -> 50 and switch randomization strictly to customizable SHA-256 `seed` + Randomize button | `feat/custom-seed-and-50-domains` -> `dev` | `5de2b83` (merge `8c23c26`) | `compileall`, 50-domain schema check, `node --check` | Local on `dev` (awaiting push) |
 | 10 | Add optional specific Domain selector alongside seed randomization | `feat/optional-domain-selector` -> `dev` | `1744116` (merge `82c2d70`) | `compileall`, `app.main:app` import, `node --check` | Pushed to `origin/dev` |
-| 11 | Split 50 domains into auto-discovered `app/domains_data/*.json` + built-in validator (`python -m app.domains`) wired into CI | `refactor/domain-json-registry` -> `dev` | *pending commit* | `compileall`, `python -m app.domains` (50/50 valid), YAML valid, fallback scan | Local on `dev` (awaiting push approval) |
+| 11 | Split 50 domains into auto-discovered `app/domains_data/*.json` + built-in validator (`python -m app.domains`) wired into CI | `refactor/domain-json-registry` -> `dev` | `baa772e` (merge `3106822`) | `compileall`, `python -m app.domains` (50/50 valid), YAML valid, fallback scan | Local on `dev` (awaiting push approval) |
+| 12 | Custom schema option (Builder / JSON / SQL) + optional "Save your schema to the public repository" checkbox triggering `save-schema.yml` on `dev` | `feat/custom-schema-and-save` -> `dev` | *pending commit* | `compileall`, `python -m app.domains`, custom schema parser tests, workflow YAML, `node --check`, fallback scan | Local on `dev` (awaiting push approval) |
 
 ## Standing Policies
 
@@ -94,11 +95,19 @@
 - Also set local `dev` upstream tracking ref to `origin/dev`.
 - **Pushed:** `82c2d70` -> `origin/dev`.
 
-### Step 11 — Data-Driven Domain Registry (`app/domains_data/*.json`)
+### Step 11 — Data-Driven Domain Registry (`baa772e`, merged as `3106822`)
 - Exported all 50 domain schemas from the 2,095-line monolithic `app/domains.py` into individual JSON files under `app/domains_data/<key>.json`.
 - Replaced `app/domains.py` with a compact auto-discovery loader (`load_domains()`), full schema validator (`validate_domain()` / `validate_all_domains()`), and CLI entry point (`python -m app.domains`), preserving all existing public exports (`DOMAIN_SCHEMAS`, `get_all_tables`, `get_insert_order`, `get_delete_order`, `get_main_tables`, `get_domain_keys`).
 - Removed the hardcoded `assert len(DOMAIN_SCHEMAS) == 50` and fixed stale `"Thirty"` / `"30 distinct logical databases"` comments so adding a new domain only requires dropping a single JSON file into `app/domains_data/`.
 - Added `Validate domain JSON schemas` (`python -m app.domains`) to the `lint-and-build` job in `.github/workflows/ci-cd.yml`.
+
+### Step 12 — Custom Schema Option & GitHub Actions Save
+- Added `app/custom_schema.py` supporting `builder`, `json`, and `sql` (`CREATE TABLE`) parsing/normalization into `app/domains_data/` format, strict `validate_domain()` checks, and server-side `dispatch_save_schema_workflow()` (via GitHub REST API `workflow_dispatch`, safely returning `skipped_no_token` if `GITHUB_TOKEN` is unset).
+- Added optional `domain` parameter to `populate_all_tables()` (`app/faker_data.py`) and `custom_domain` parameter to `run_pipeline()` (`app/pipeline.py`) so custom schemas run in isolation without mutating global `DOMAIN_SCHEMAS`.
+- Updated `POST /generate` (`app/main.py`) to handle `domain_key="__custom__"`, accept `custom_schema`, `custom_schema_mode`, `custom_schema_name`, and `save_schema`, and return `X-Domain-Key` and `X-Schema-Save-Status` headers.
+- Added `.github/workflows/save-schema.yml` (`workflow_dispatch`) to validate the domain key & JSON via `python -m app.domains`, write `app/domains_data/<domain_key>.json` (no overwrites), and commit/push directly to `dev`.
+- Updated `app/templates/index.html` to add `Custom schema…` in the **Domain** selector, revealing a compact **Builder | JSON | SQL** editor (with sample loaders & `.json` file upload) plus the **Save your schema to the public repository** checkbox.
+- Updated `USER_FLOWS.md` and `DECISIONS.md`.
 
 ## Future Evolution Agenda
 
