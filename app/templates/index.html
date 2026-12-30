@@ -7,306 +7,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        :root {
-            color-scheme: light;
-            --bg-paper: #faf9f6;
-            --bg-soft: #f3f1ec;
-            --card-bg: #ffffff;
-            --card-border: #e6e2d8;
-            --ink: #1c1917;
-            --ink-soft: #57534e;
-            --ink-muted: #78716c;
-            --accent: #0f766e;
-            --accent-hover: #0d665f;
-            --accent-bright: #059669;
-            --accent-tint: #ecfdf5;
-            --accent-border: #a7f3d0;
-            --danger: #be123c;
-            --danger-bg: #fff1f2;
-            --danger-border: #fecdd3;
-        }
-
-        body {
-            min-height: 100vh;
-            font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-            background-color: var(--bg-paper);
-            background-image:
-                radial-gradient(ellipse 68% 42% at 50% -6%, rgba(15, 118, 110, 0.09), transparent 62%),
-                radial-gradient(ellipse 46% 36% at 88% 92%, rgba(217, 119, 6, 0.055), transparent 62%),
-                radial-gradient(rgba(28, 25, 23, 0.055) 1px, transparent 1px);
-            background-size: auto, auto, 24px 24px;
-            color: var(--ink);
-            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-        }
-
-        .font-serif-display {
-            font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
-        }
-
-        .font-mono-clean {
-            font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-        }
-
-        /* --- Subtle Elevated Card Stage --- */
-        .stage {
-            perspective: 1400px;
-        }
-
-        .card {
-            position: relative;
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            box-shadow:
-                0 28px 64px -26px rgba(15, 23, 20, 0.14),
-                0 8px 20px -10px rgba(15, 23, 20, 0.06),
-                inset 0 1px 0 rgba(255, 255, 255, 0.9);
-            transform-style: preserve-3d;
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
-            overflow: hidden;
-        }
-
-        .card-glare {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.35s ease;
-            background: radial-gradient(
-                circle 260px at var(--gx, 50%) var(--gy, 50%),
-                rgba(15, 118, 110, 0.055),
-                transparent 72%
-            );
-        }
-
-        .card:hover .card-glare {
-            opacity: 1;
-        }
-
-        @media (prefers-reduced-motion: no-preference) {
-            body:not(.motion-paused) .enter {
-                animation: card-in 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
-            }
-            body:not(.motion-paused) .enter-delay {
-                animation: card-in 0.68s 0.06s cubic-bezier(0.22, 1, 0.36, 1) both;
-            }
-        }
-
-        @keyframes card-in {
-            from {
-                opacity: 0;
-                transform: translate3d(0, 14px, 0);
-            }
-            to {
-                opacity: 1;
-                transform: translate3d(0, 0, 0);
-            }
-        }
-
-        /* --- Subtle 3D Isometric Cube Mark --- */
-        .cube-badge {
-            width: 48px;
-            height: 48px;
-            border-radius: 14px;
-            background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
-            border: 1px solid #ccebe4;
-            box-shadow: 0 8px 20px -10px rgba(15, 118, 110, 0.35), inset 0 1px 0 #fff;
-            display: grid;
-            place-items: center;
-            perspective: 180px;
-            margin: 0 auto 1rem;
-        }
-
-        .cube {
-            width: 22px;
-            height: 22px;
-            position: relative;
-            transform-style: preserve-3d;
-            transform: rotateX(-24deg) rotateY(36deg);
-        }
-
-        @media (prefers-reduced-motion: no-preference) {
-            body:not(.motion-paused) .cube {
-                animation: spin-cube 16s linear infinite;
-            }
-        }
-
-        @keyframes spin-cube {
-            from { transform: rotateX(-24deg) rotateY(0deg); }
-            to   { transform: rotateX(-24deg) rotateY(360deg); }
-        }
-
-        .face {
-            position: absolute;
-            inset: 3px;
-            border: 1.25px solid rgba(15, 118, 110, 0.62);
-            background: rgba(16, 185, 129, 0.1);
-            border-radius: 3px;
-        }
-
-        .f1 { transform: translateZ(8px); }
-        .f2 { transform: rotateY(180deg) translateZ(8px); }
-        .f3 { transform: rotateY(90deg) translateZ(8px); }
-        .f4 { transform: rotateY(-90deg) translateZ(8px); }
-        .f5 { transform: rotateX(90deg) translateZ(8px); }
-        .f6 { transform: rotateX(-90deg) translateZ(8px); }
-
-        /* --- Refined Alabaster Inputs --- */
-        .field {
-            width: 100%;
-            padding: 0.72rem 0.92rem;
-            border-radius: 0.75rem;
-            background: #faf9f7;
-            border: 1px solid #ddd9cf;
-            color: var(--ink);
-            font-size: 0.92rem;
-            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .field:hover:not(:focus) {
-            border-color: #c8c2b5;
-        }
-
-        .field::placeholder {
-            color: #a8a29e;
-        }
-
-        .field:focus {
-            outline: none;
-            background: #ffffff;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3.5px rgba(15, 118, 110, 0.14);
-        }
-
-        .err {
-            display: none;
-            color: var(--danger);
-            font-size: 0.76rem;
-            margin-top: 0.3rem;
-        }
-
-        :is(.field:user-invalid, .field.user-invalid-fallback) {
-            border-color: #f43f5e;
-            background: #fff8f9;
-        }
-
-        :is(.field:user-invalid, .field.user-invalid-fallback) + .err {
-            display: block;
-        }
-
-        /* --- Forest Sage Primary Button --- */
-        .btn-primary {
-            background: linear-gradient(135deg, #0f766e 0%, #047857 100%);
-            box-shadow:
-                0 1px 0 rgba(255, 255, 255, 0.22) inset,
-                0 3px 0 #065f46,
-                0 12px 24px -10px rgba(15, 118, 110, 0.45);
-            transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.2s ease;
-        }
-
-        .btn-primary:hover:not(:disabled) {
-            filter: brightness(1.05);
-            transform: translateY(-1px);
-            box-shadow:
-                0 1px 0 rgba(255, 255, 255, 0.28) inset,
-                0 4px 0 #065f46,
-                0 16px 28px -10px rgba(15, 118, 110, 0.5);
-        }
-
-        .btn-primary:active:not(:disabled) {
-            transform: translateY(2px);
-            box-shadow:
-                0 1px 0 #065f46,
-                0 4px 10px -4px rgba(15, 118, 110, 0.3);
-        }
-
-        .btn-primary:disabled {
-            opacity: 0.72;
-            cursor: wait;
-        }
-
-        /* --- Spinner --- */
-        .spinner {
-            width: 15px;
-            height: 15px;
-            border: 2px solid rgba(255, 255, 255, 0.35);
-            border-top-color: #ffffff;
-            border-radius: 9999px;
-            display: inline-block;
-        }
-
-        @media (prefers-reduced-motion: no-preference) {
-            .spinner {
-                animation: spin 0.7s linear infinite;
-            }
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* --- Crisp White Native Guide Modal (<dialog>) --- */
-        dialog#guide-modal {
-            background: #ffffff;
-            color: var(--ink);
-            border: 1px solid var(--card-border);
-            border-radius: 1.25rem;
-            padding: 0;
-            width: min(92vw, 32rem);
-            box-shadow: 0 32px 72px -20px rgba(15, 23, 20, 0.22);
-            opacity: 0;
-            transform: translateY(10px) scale(0.985);
-            transition: opacity 0.22s ease, transform 0.22s ease, overlay 0.22s allow-discrete, display 0.22s allow-discrete;
-        }
-
-        dialog#guide-modal[open] {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-
-        @starting-style {
-            dialog#guide-modal[open] {
-                opacity: 0;
-                transform: translateY(10px) scale(0.985);
-            }
-        }
-
-        dialog#guide-modal::backdrop {
-            background: rgba(28, 25, 23, 0.32);
-            backdrop-filter: blur(5px);
-        }
-
-        .visually-hidden:where(:not(:focus-within, :active)) {
-            position: absolute !important;
-            clip-path: inset(50%) !important;
-            overflow: hidden !important;
-            width: 1px !important;
-            height: 1px !important;
-            margin: -1px !important;
-            padding: 0 !important;
-            border: 0 !important;
-            white-space: nowrap !important;
-        }
-    </style>
+    <link rel="stylesheet" href="/static/styles.css">
 </head>
-<body class="antialiased flex flex-col min-h-screen">
+<body>
     <!-- Quiet Top-Right Motion Toggle -->
-    <header class="fixed top-4 right-4 z-20">
-        <button
-            type="button"
-            id="motion-toggle"
-            class="text-xs font-medium text-stone-600 hover:text-teal-800 px-3 py-1.5 rounded-full border border-stone-200/90 bg-white/80 backdrop-blur-md shadow-sm transition-colors cursor-pointer"
-        >
-            Pause motion
-        </button>
+    <header class="corner-controls">
+        <button type="button" id="motion-toggle" class="pill-btn">Pause motion</button>
     </header>
 
-    <!-- Spacious Centered Hero + Floating Card -->
-    <main class="flex-1 flex flex-col items-center justify-center px-5 py-12 sm:py-16">
-        <div class="w-full max-w-[460px] stage">
-            <!-- Editorial Hero Header -->
-            <div class="text-center mb-7 enter">
+    <!-- Centered Editorial Hero + Floating White Card -->
+    <main class="page-main">
+        <div class="workspace">
+            <div class="hero enter">
                 <div class="cube-badge" aria-hidden="true">
                     <div class="cube">
                         <div class="face f1"></div>
@@ -317,45 +29,69 @@
                         <div class="face f6"></div>
                     </div>
                 </div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-emerald-50 text-teal-800 border border-emerald-200/80 mb-3">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                <span class="eyebrow">
+                    <span class="status-dot" aria-hidden="true"></span>
                     {{ domains|length }} Domains · 18 SQL Tasks
                 </span>
-                <h1 class="font-serif-display text-4xl sm:text-[2.75rem] leading-[1.08] tracking-tight text-stone-900">
-                    DBMS Assignment <span class="italic text-teal-800">Generator</span>
-                </h1>
-                <p class="mt-2.5 text-sm text-stone-500 max-w-sm mx-auto leading-relaxed">
+                <h1 class="hero-title">DBMS Assignment <em>Generator</em></h1>
+                <p class="hero-sub">
                     Generate a reproducible MySQL lab PDF and ER diagram from a single seed or your own schema.
                 </p>
             </div>
 
-            <!-- Crisp Floating White Card -->
-            <div id="tilt-card" class="card enter-delay rounded-2xl p-6 sm:p-8">
+            <div id="tilt-card" class="card enter-delay">
                 <div class="card-glare" aria-hidden="true"></div>
-
-                <div class="relative z-10">
+                <div class="card-inner">
                     <!-- Server Error -->
                     <div
                         id="server-error"
                         role="alert"
-                        class="mb-5 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm {% if not error %}hidden{% endif %}"
-                    >
-                        {% if error %}{{ error }}{% endif %}
+                        class="alert alert-error {% if not error %}hidden{% endif %}"
+                    >{% if error %}{{ error }}{% endif %}</div>
+
+                    <!-- Post-Download Receipt State -->
+                    <div id="receipt-panel" class="receipt hidden" role="status" aria-live="polite">
+                        <div class="receipt-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <h2 class="receipt-title">Assignment downloaded</h2>
+                        <p id="receipt-subtitle" class="receipt-sub">Your ZIP archive is ready to submit.</p>
+
+                        <div class="receipt-meta">
+                            <div class="receipt-row">
+                                <span>File</span>
+                                <strong id="receipt-file" class="mono">—</strong>
+                            </div>
+                            <div class="receipt-row">
+                                <span>Domain</span>
+                                <strong id="receipt-domain">—</strong>
+                            </div>
+                            <div class="receipt-row">
+                                <span>Seed</span>
+                                <strong id="receipt-seed" class="mono">—</strong>
+                            </div>
+                            <div id="receipt-wait-row" class="receipt-row hidden">
+                                <span>Queue wait</span>
+                                <strong id="receipt-wait">—</strong>
+                            </div>
+                            <div id="receipt-save-row" class="receipt-row hidden">
+                                <span>Repo save</span>
+                                <strong id="receipt-save">—</strong>
+                            </div>
+                        </div>
+
+                        <div class="receipt-actions">
+                            <button type="button" id="receipt-copy-seed" class="btn-secondary">Copy seed</button>
+                            <button type="button" id="generate-another" class="btn-primary btn-inline">Generate another</button>
+                        </div>
                     </div>
 
-                    <!-- Download Success -->
-                    <div
-                        id="success-banner"
-                        role="status"
-                        class="mb-5 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm hidden"
-                    ></div>
-
-                    <!-- Form -->
-                    <form id="generate-form" method="POST" action="/generate" class="space-y-4" novalidate>
+                    <!-- Primary Form -->
+                    <form id="generate-form" method="POST" action="/generate" class="form-stack" novalidate>
                         <div>
-                            <label for="student_name" class="block text-xs font-semibold text-stone-700 mb-1.5">
-                                Student Name
-                            </label>
+                            <label for="student_name" class="field-label">Student Name</label>
                             <input
                                 type="text"
                                 id="student_name"
@@ -370,11 +106,9 @@
                             <p id="name-error" class="err">Enter your full name (at least 2 characters).</p>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="form-grid-2">
                             <div>
-                                <label for="roll_number" class="block text-xs font-semibold text-stone-700 mb-1.5">
-                                    Roll Number
-                                </label>
+                                <label for="roll_number" class="field-label">Roll Number</label>
                                 <input
                                     type="text"
                                     id="roll_number"
@@ -389,9 +123,7 @@
                             </div>
 
                             <div>
-                                <label for="student_class" class="block text-xs font-semibold text-stone-700 mb-1.5">
-                                    Class
-                                </label>
+                                <label for="student_class" class="field-label">Class</label>
                                 <input
                                     type="text"
                                     id="student_class"
@@ -406,227 +138,277 @@
                             </div>
                         </div>
 
+                        <!-- Hidden fields synced from the Custom Schema Modal -->
+                        <input type="hidden" id="custom_schema_mode" name="custom_schema_mode" value="builder" />
+                        <input type="hidden" id="custom_schema" name="custom_schema" value="" />
+                        <input type="hidden" id="custom_schema_name" name="custom_schema_name" value="" />
+                        <input type="hidden" id="save_schema" name="save_schema" value="" />
+
+                        <!-- Compact Active Config Summary + Collapsible Customize Disclosure -->
                         <div>
-                            <label for="seed" class="block text-xs font-semibold text-stone-700 mb-1.5">
-                                Seed
-                            </label>
-                            <div class="flex gap-2">
-                                <input
-                                    type="text"
-                                    id="seed"
-                                    name="seed"
-                                    required
-                                    maxlength="64"
-                                    placeholder="Random seed"
-                                    aria-describedby="seed-hint"
-                                    data-error="seed-error"
-                                    class="field font-mono-clean text-sm"
-                                />
+                            <div class="config-bar">
+                                <div class="config-summary">
+                                    <span class="config-chip-text" id="config-summary-text">
+                                        Seed: <strong class="mono" id="chip-seed">auto</strong> · <span id="chip-domain">Random domain</span>
+                                    </span>
+                                </div>
                                 <button
                                     type="button"
-                                    id="randomize-seed"
-                                    class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-700 bg-stone-100 hover:bg-emerald-50 hover:text-teal-800 border border-stone-200 hover:border-emerald-200 transition-colors cursor-pointer"
+                                    id="toggle-customize"
+                                    class="link-btn"
+                                    aria-expanded="false"
+                                    aria-controls="customize-disclosure"
                                 >
-                                    Randomize
+                                    Customize
                                 </button>
                             </div>
-                            <p id="seed-error" class="err">Enter a seed or click Randomize.</p>
-                            <p id="seed-hint" class="mt-1.5 text-[11px] text-stone-500">
-                                Keep this seed if you want to replicate these results next time.
-                            </p>
-                        </div>
 
-                        <div>
-                            <label for="domain_key" class="block text-xs font-semibold text-stone-700 mb-1.5">
-                                Domain <span class="text-stone-400 font-normal">(optional)</span>
-                            </label>
-                            <select
-                                id="domain_key"
-                                name="domain_key"
-                                class="field cursor-pointer"
-                            >
-                                <option value="">Random (from seed)</option>
-                                <option value="__custom__">Custom schema…</option>
-                                {% for key, name in domains %}
-                                <option value="{{ key }}">{{ name }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
+                            <div id="customize-disclosure" class="disclosure" data-open="false">
+                                <div class="disclosure-inner">
+                                    <div class="customize-box">
+                                        <div>
+                                            <label for="seed" class="field-label">Seed</label>
+                                            <div class="input-group">
+                                                <input
+                                                    type="text"
+                                                    id="seed"
+                                                    name="seed"
+                                                    required
+                                                    maxlength="64"
+                                                    placeholder="Random seed"
+                                                    aria-describedby="seed-hint"
+                                                    data-error="seed-error"
+                                                    class="field field-sm field-mono"
+                                                />
+                                                <button type="button" id="copy-seed" class="btn-secondary" title="Copy seed">Copy</button>
+                                                <button type="button" id="randomize-seed" class="btn-secondary">Randomize</button>
+                                            </div>
+                                            <p id="seed-error" class="err">Enter a seed or click Randomize.</p>
+                                            <p id="seed-hint" class="hint">
+                                                Keep this seed if you want to replicate these results next time.
+                                            </p>
+                                        </div>
 
-                        <!-- Custom Schema Panel (hidden unless "Custom schema…" is selected) -->
-                        <div
-                            id="custom-schema-panel"
-                            class="hidden rounded-xl border border-stone-200 bg-[#f6f5f1] p-3.5 space-y-3"
-                        >
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-semibold text-teal-800">Custom Schema</span>
-                                <div class="inline-flex rounded-lg border border-stone-200 bg-white p-0.5 text-[11px]" role="tablist" aria-label="Custom schema input mode">
-                                    <button type="button" data-mode="builder" class="schema-tab px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer bg-emerald-50 text-teal-800">Builder</button>
-                                    <button type="button" data-mode="json" class="schema-tab px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer text-stone-500 hover:text-stone-800">JSON</button>
-                                    <button type="button" data-mode="sql" class="schema-tab px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer text-stone-500 hover:text-stone-800">SQL</button>
-                                </div>
-                            </div>
-
-                            <input type="hidden" id="custom_schema_mode" name="custom_schema_mode" value="builder" />
-                            <input type="hidden" id="custom_schema" name="custom_schema" value="" />
-
-                            <div>
-                                <label for="custom_schema_name" class="block text-[11px] font-semibold text-stone-700 mb-1">
-                                    Schema Name
-                                </label>
-                                <input
-                                    type="text"
-                                    id="custom_schema_name"
-                                    name="custom_schema_name"
-                                    maxlength="80"
-                                    placeholder="e.g. Pet Boarding"
-                                    class="field text-xs py-2 bg-white"
-                                />
-                            </div>
-
-                            <!-- Visual Builder -->
-                            <div id="mode-builder" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
-                                <div id="builder-tables" class="space-y-2.5"></div>
-                                <p class="text-[11px] text-stone-500">
-                                    Edit the 4 main tables below (a dummy notes table is added automatically).
-                                </p>
-                            </div>
-
-                            <!-- JSON Paste / Upload -->
-                            <div id="mode-json" class="hidden space-y-2">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[11px] text-stone-500">Matches <code class="text-stone-700 font-mono-clean">app/domains_data/*.json</code></span>
-                                    <div class="flex items-center gap-2.5">
-                                        <button type="button" id="load-json-sample" class="text-[11px] font-medium text-teal-700 hover:text-teal-900 underline underline-offset-2 cursor-pointer">Load sample</button>
-                                        <label class="text-[11px] font-medium text-stone-600 hover:text-stone-900 underline underline-offset-2 cursor-pointer">
-                                            Upload .json
-                                            <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" />
-                                        </label>
+                                        <div>
+                                            <label for="domain_key" class="field-label">
+                                                Domain <span class="label-muted">(optional)</span>
+                                            </label>
+                                            <div class="input-group">
+                                                <select id="domain_key" name="domain_key" class="field field-sm">
+                                                    <option value="">Random (from seed)</option>
+                                                    <option value="__custom__">Custom schema…</option>
+                                                    {% for key, name in domains %}
+                                                    <option value="{{ key }}">{{ name }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                                <button type="button" id="open-schema-modal" class="btn-secondary hidden">Edit schema</button>
+                                            </div>
+                                            <p id="domain-hint" class="hint">
+                                                Picks 1 of {{ domains|length }} domains deterministically from your seed.
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
-                                <textarea
-                                    id="custom-json-text"
-                                    rows="7"
-                                    spellcheck="false"
-                                    placeholder='{"display_name": "My Domain", "main_tables": [...], "dummy_table": {...}}'
-                                    class="field font-mono-clean text-[11px] leading-relaxed py-2 bg-white"
-                                ></textarea>
                             </div>
-
-                            <!-- SQL CREATE TABLE Paste -->
-                            <div id="mode-sql" class="hidden space-y-2">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[11px] text-stone-500">Paste 4+ MySQL <code class="text-stone-700 font-mono-clean">CREATE TABLE</code> statements</span>
-                                    <button type="button" id="load-sql-sample" class="text-[11px] font-medium text-teal-700 hover:text-teal-900 underline underline-offset-2 cursor-pointer">Load sample</button>
-                                </div>
-                                <textarea
-                                    id="custom-sql-text"
-                                    rows="7"
-                                    spellcheck="false"
-                                    placeholder="CREATE TABLE parents (parent_id INT PRIMARY KEY AUTO_INCREMENT, ...);"
-                                    class="field font-mono-clean text-[11px] leading-relaxed py-2 bg-white"
-                                ></textarea>
-                            </div>
-
-                            <label class="flex items-start gap-2.5 pt-1 cursor-pointer select-none">
-                                <input
-                                    type="checkbox"
-                                    id="save_schema"
-                                    name="save_schema"
-                                    value="1"
-                                    class="mt-0.5 h-4 w-4 rounded border-stone-300 bg-white accent-teal-700 cursor-pointer"
-                                />
-                                <span class="text-[11px] text-stone-700 leading-snug font-medium">
-                                    Save your schema to the public repository
-                                    <span class="block text-stone-500 font-normal mt-0.5">
-                                        Triggers GitHub Actions to validate, convert to JSON, and commit it to <code class="text-stone-700 font-mono-clean">dev</code>.
-                                    </span>
-                                </span>
-                            </label>
                         </div>
 
-                        <div class="pt-2">
-                            <button
-                                type="submit"
-                                id="submit-btn"
-                                class="btn-primary w-full py-3 px-5 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 cursor-pointer"
-                            >
+                        <div style="padding-top: 0.25rem;">
+                            <button type="submit" id="submit-btn" class="btn-primary">
                                 <span id="btn-spinner" class="spinner hidden" aria-hidden="true"></span>
                                 <span id="btn-text">Generate Assignment</span>
                             </button>
                         </div>
 
-                        <!-- Subtle progress bar only while generating -->
-                        <div id="progress-wrap" class="hidden pt-1">
-                            <div class="h-1.5 w-full rounded-full bg-stone-200 overflow-hidden">
-                                <div id="progress-fill" class="h-full w-1/4 bg-teal-600 rounded-full transition-all duration-500"></div>
+                        <!-- Progress Bar (only visible while generating / queued) -->
+                        <div id="progress-wrap" class="progress-wrap hidden">
+                            <div class="progress-track">
+                                <div id="progress-fill" class="progress-fill"></div>
                             </div>
-                            <p id="progress-text" class="mt-2 text-center text-xs text-stone-500">
-                                Preparing MySQL database...
-                            </p>
+                            <p id="progress-text" class="progress-text">Preparing MySQL database...</p>
                         </div>
                     </form>
+
+                    <!-- Quiet Live Server / Queue Status -->
+                    <div class="card-status">
+                        <span class="status-inline">
+                            <span id="live-status-dot" class="status-dot" aria-hidden="true"></span>
+                            <span id="live-status-text">Ready · ~4s generation</span>
+                        </span>
+                        <span>MySQL 8.0</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- Quiet Editorial Footer -->
-            <footer class="mt-6 flex items-center justify-center gap-3 text-xs text-stone-500">
-                <span>MySQL 8.0 · PDF + SVG ZIP</span>
+            <!-- Quiet Footer -->
+            <footer class="page-footer">
+                <span>PDF + ER SVG ZIP</span>
                 <span aria-hidden="true">·</span>
-                <button
-                    type="button"
-                    id="open-guide"
-                    class="text-stone-700 font-medium hover:text-teal-800 underline underline-offset-4 transition-colors cursor-pointer"
-                >
-                    How it works
-                </button>
+                <button type="button" id="open-guide">How it works</button>
             </footer>
         </div>
     </main>
 
-    <!-- On-Demand Guide Modal -->
-    <dialog id="guide-modal" aria-labelledby="guide-title">
-        <div class="p-6 sm:p-7">
-            <div class="flex items-start justify-between gap-4 mb-5">
-                <div>
-                    <h2 id="guide-title" class="text-lg font-semibold text-stone-900">How It Works</h2>
-                    <p class="text-xs text-stone-500 mt-0.5">Quick guide to your generated assignment</p>
+    <!-- Roomy Custom Schema Editor Modal (<dialog>) -->
+    <dialog id="schema-modal" class="modal modal-wide" aria-labelledby="schema-modal-title">
+        <div class="modal-header">
+            <div>
+                <h2 id="schema-modal-title" class="modal-title">Custom Database Schema</h2>
+                <p class="modal-sub">Define 4 linked main tables using the visual builder, JSON, or SQL.</p>
+            </div>
+            <button type="button" id="close-schema-modal" class="icon-close" aria-label="Close schema editor">&times;</button>
+        </div>
+
+        <div class="modal-body">
+            <!-- Unsaved Changes Guard Banner -->
+            <div id="draft-guard" class="alert alert-amber hidden" role="alert">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+                    <span>You have unsaved schema edits. Close without applying?</span>
+                    <div style="display:flex;gap:0.45rem;">
+                        <button type="button" id="draft-keep" class="btn-secondary">Keep editing</button>
+                        <button type="button" id="draft-discard" class="btn-secondary" style="color:#9f1239;border-color:#fecdd3;">Discard</button>
+                    </div>
                 </div>
-                <button
-                    type="button"
-                    id="close-guide"
-                    aria-label="Close guide"
-                    class="text-stone-400 hover:text-stone-800 w-8 h-8 rounded-lg hover:bg-stone-100 grid place-items-center transition-colors cursor-pointer text-lg"
-                >
-                    &times;
-                </button>
             </div>
 
-            <div class="space-y-5 text-sm text-stone-600 leading-relaxed">
-                <ol class="space-y-2.5 text-[13px]">
-                    <li><strong class="text-stone-900">1. Seed-only randomization:</strong> Only your seed picks 1 of {{ domains|length }} database domains and all sample records—name, roll number, and class never affect the output.</li>
-                    <li><strong class="text-stone-900">2. Optional custom schema:</strong> Choose <em>Custom schema…</em> to build, paste JSON, or paste SQL <code class="font-mono-clean text-stone-800">CREATE TABLE</code> statements.</li>
-                    <li><strong class="text-stone-900">3. Live MySQL run &amp; ZIP:</strong> Executes all 18 SQL tasks and packages both files neatly for submission.</li>
-                </ol>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem;">
+                <div style="flex:1;min-width:190px;">
+                    <label for="modal-schema-name" class="field-label">Schema Name</label>
+                    <input
+                        type="text"
+                        id="modal-schema-name"
+                        maxlength="80"
+                        placeholder="e.g. Pet Boarding"
+                        class="field field-sm"
+                    />
+                </div>
+                <div style="padding-top:1.15rem;">
+                    <div class="tabs" role="tablist" aria-label="Schema input format">
+                        <button type="button" role="tab" aria-selected="true" data-mode="builder" class="tab-btn">Builder</button>
+                        <button type="button" role="tab" aria-selected="false" data-mode="json" class="tab-btn">JSON</button>
+                        <button type="button" role="tab" aria-selected="false" data-mode="sql" class="tab-btn">SQL</button>
+                    </div>
+                </div>
+            </div>
 
-                <pre class="bg-[#f6f5f1] border border-stone-200 rounded-xl p-3.5 text-xs font-mono-clean text-teal-900 overflow-x-auto"><code>&lt;roll&gt;_lab_assignment.zip
-├── &lt;roll&gt;_mysql_lab.pdf   # Terminal-style MySQL session
-└── &lt;roll&gt;_er_diagram.svg  # ER diagram (4 main tables)</code></pre>
-
-                <p class="text-xs text-stone-500">
-                    Generation usually takes 2–6 seconds. Keep the same seed if you want to replicate these exact results next time.
+            <!-- Visual Plain-English Builder -->
+            <div id="mode-builder">
+                <div id="builder-tables" class="builder-grid"></div>
+                <p class="hint" style="margin-top:0.65rem;">
+                    Pick plain-English column types and use <strong>Links to</strong> to connect foreign keys. A 5th dummy table for <code>ALTER</code>/<code>DROP</code> tasks is added automatically.
                 </p>
             </div>
 
-            <div class="mt-6 flex justify-end">
-                <button
-                    type="button"
-                    id="done-guide"
-                    class="text-xs font-semibold px-4 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-white transition-colors cursor-pointer"
-                >
-                    Got it
-                </button>
+            <!-- JSON Paste / Upload -->
+            <div id="mode-json" class="hidden">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.45rem;">
+                    <span class="hint" style="margin:0;">Matches <code>app/domains_data/*.json</code></span>
+                    <div style="display:flex;gap:0.75rem;">
+                        <button type="button" id="load-json-sample" class="link-btn">Load sample</button>
+                        <label class="link-btn">
+                            Upload .json
+                            <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" />
+                        </label>
+                    </div>
+                </div>
+                <textarea
+                    id="custom-json-text"
+                    rows="11"
+                    spellcheck="false"
+                    placeholder='{"display_name": "My Domain", "main_tables": [...], "dummy_table": {...}}'
+                    class="field field-sm field-mono"
+                    style="line-height:1.5;"
+                ></textarea>
             </div>
+
+            <!-- SQL CREATE TABLE Paste -->
+            <div id="mode-sql" class="hidden">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.45rem;">
+                    <span class="hint" style="margin:0;">Paste 4+ MySQL <code>CREATE TABLE</code> statements</span>
+                    <button type="button" id="load-sql-sample" class="link-btn">Load sample</button>
+                </div>
+                <textarea
+                    id="custom-sql-text"
+                    rows="11"
+                    spellcheck="false"
+                    placeholder="CREATE TABLE parents (parent_id INT PRIMARY KEY AUTO_INCREMENT, ...);"
+                    class="field field-sm field-mono"
+                    style="line-height:1.5;"
+                ></textarea>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <label class="checkbox-row">
+                <input type="checkbox" id="modal-save-schema" />
+                <span>
+                    Save your schema to the public repository
+                    <span class="checkbox-sub">Runs GitHub Actions to validate and commit it as JSON to <code>dev</code>.</span>
+                </span>
+            </label>
+            <div style="display:flex;gap:0.5rem;">
+                <button type="button" id="cancel-schema-modal" class="btn-secondary">Cancel</button>
+                <button type="button" id="apply-schema-modal" class="btn-primary btn-inline">Apply schema</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- On-Demand Guide Modal with Sample PDF & ER Preview -->
+    <dialog id="guide-modal" class="modal" aria-labelledby="guide-title">
+        <div class="modal-header">
+            <div>
+                <h2 id="guide-title" class="modal-title">How It Works</h2>
+                <p class="modal-sub">What you get in every downloaded ZIP</p>
+            </div>
+            <button type="button" id="close-guide" class="icon-close" aria-label="Close guide">&times;</button>
+        </div>
+
+        <div class="modal-body">
+            <ol class="guide-list">
+                <li><strong>Seed-only randomization:</strong> Only your seed picks 1 of {{ domains|length }} domains and all sample rows—name, roll number, and class never affect the output.</li>
+                <li><strong>Optional custom schema:</strong> Click <em>Customize</em> → <em>Custom schema…</em> to use the visual builder, JSON, or SQL <code>CREATE TABLE</code>.</li>
+                <li><strong>Fair queue &amp; live MySQL run:</strong> Jobs run cleanly in FIFO order so everyone gets a fast, complete PDF and ER diagram.</li>
+            </ol>
+
+            <div class="preview-grid" aria-label="Sample output preview">
+                <div class="preview-card">
+                    <div class="preview-label">Terminal PDF preview</div>
+                    <div class="mini-pdf"><span class="mini-pdf-head">mysql&gt; SELECT * FROM rooms</span>
++---------+------------+-------+
+| room_id | room_type  | price |
++---------+------------+-------+
+|       1 | Deluxe     | 180.0 |
+|       2 | Suite      | 295.0 |
++---------+------------+-------+</div>
+                </div>
+                <div class="preview-card">
+                    <div class="preview-label">ER Diagram preview</div>
+                    <svg class="mini-er" viewBox="0 0 200 86" role="img" aria-label="Mini entity-relationship diagram showing 4 linked tables">
+                        <rect x="8" y="10" width="52" height="26" rx="4" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.2"/>
+                        <text x="34" y="26" text-anchor="middle" font-size="8" font-family="JetBrains Mono, monospace" fill="#065f46">hotels</text>
+
+                        <rect x="74" y="10" width="52" height="26" rx="4" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.2"/>
+                        <text x="100" y="26" text-anchor="middle" font-size="8" font-family="JetBrains Mono, monospace" fill="#065f46">rooms</text>
+
+                        <rect x="140" y="10" width="52" height="26" rx="4" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.2"/>
+                        <text x="166" y="26" text-anchor="middle" font-size="8" font-family="JetBrains Mono, monospace" fill="#065f46">guests</text>
+
+                        <rect x="66" y="52" width="68" height="26" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+                        <text x="100" y="68" text-anchor="middle" font-size="8" font-weight="600" font-family="JetBrains Mono, monospace" fill="#0f766e">bookings</text>
+
+                        <line x1="60" y1="23" x2="74" y2="23" stroke="#0f766e" stroke-width="1.1"/>
+                        <line x1="100" y1="36" x2="100" y2="52" stroke="#0f766e" stroke-width="1.1"/>
+                        <path d="M166 36 L166 65 L134 65" fill="none" stroke="#0f766e" stroke-width="1.1"/>
+                    </svg>
+                </div>
+            </div>
+
+            <pre class="guide-tree"><code>&lt;roll&gt;_lab_assignment.zip
+├── &lt;roll&gt;_mysql_lab.pdf   # Terminal-style MySQL session
+└── &lt;roll&gt;_er_diagram.svg  # ER diagram (4 main tables)</code></pre>
+        </div>
+
+        <div class="modal-footer" style="justify-content:flex-end;">
+            <button type="button" id="done-guide" class="btn-primary btn-inline">Got it</button>
         </div>
     </dialog>
 
@@ -636,7 +418,6 @@
             const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
             const motionBtn = document.getElementById("motion-toggle");
             let paused = prefersReduced.matches;
-
             const syncMotion = () => {
                 document.body.classList.toggle("motion-paused", paused);
                 motionBtn.textContent = paused ? "Play motion" : "Pause motion";
@@ -647,99 +428,155 @@
                 syncMotion();
             });
 
-            // --- Subtle Card Depth & Glare ---
+            // --- Subtle Card Tilt & Glare ---
             const card = document.getElementById("tilt-card");
             card.addEventListener("pointermove", (e) => {
                 if (paused || e.pointerType !== "mouse") return;
                 const r = card.getBoundingClientRect();
                 const x = (e.clientX - r.left) / r.width;
                 const y = (e.clientY - r.top) / r.height;
-                card.style.transform = `rotateX(${((0.5 - y) * 3.5).toFixed(2)}deg) rotateY(${((x - 0.5) * 3.5).toFixed(2)}deg)`;
+                card.style.transform = `rotateX(${((0.5 - y) * 3.2).toFixed(2)}deg) rotateY(${((x - 0.5) * 3.2).toFixed(2)}deg)`;
                 card.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
                 card.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
             });
-            card.addEventListener("pointerleave", () => {
-                card.style.transform = "";
-            });
+            card.addEventListener("pointerleave", () => { card.style.transform = ""; });
 
-            // --- Seed Generator (defaults to a fresh random seed every load) ---
+            // --- Elements ---
+            const form = document.getElementById("generate-form");
             const seedInput = document.getElementById("seed");
+            const domainSelect = document.getElementById("domain_key");
+            const chipSeed = document.getElementById("chip-seed");
+            const chipDomain = document.getElementById("chip-domain");
+            const domainHint = document.getElementById("domain-hint");
+            const openSchemaBtn = document.getElementById("open-schema-modal");
+
+            const modeInput = document.getElementById("custom_schema_mode");
+            const hiddenSchemaInput = document.getElementById("custom_schema");
+            const hiddenSchemaName = document.getElementById("custom_schema_name");
+            const hiddenSaveSchema = document.getElementById("save_schema");
+
+            const errBox = document.getElementById("server-error");
+            const receiptPanel = document.getElementById("receipt-panel");
+
+            // --- Seed Generator + Copy ---
             const makeRandomSeed = () => {
                 const bytes = new Uint8Array(4);
                 crypto.getRandomValues(bytes);
                 return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
             };
+
+            const copyText = async (text, buttonEl, label = "Copied!") => {
+                try {
+                    await navigator.clipboard.writeText(text);
+                } catch {
+                    const ta = document.createElement("textarea");
+                    ta.value = text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand("copy");
+                    ta.remove();
+                }
+                const prev = buttonEl.textContent;
+                buttonEl.textContent = label;
+                setTimeout(() => { buttonEl.textContent = prev; }, 1400);
+            };
+
+            const updateConfigChip = () => {
+                const s = seedInput.value.trim() || "auto";
+                chipSeed.textContent = s.length > 10 ? s.slice(0, 10) + "…" : s;
+                if (domainSelect.value === "__custom__") {
+                    const customTitle = hiddenSchemaName.value.trim() || "Custom schema";
+                    chipDomain.textContent = customTitle;
+                    domainHint.textContent = "Using your custom schema. Click Edit schema to modify.";
+                    openSchemaBtn.classList.remove("hidden");
+                } else if (domainSelect.value) {
+                    const text = domainSelect.options[domainSelect.selectedIndex]?.text || "Selected domain";
+                    chipDomain.textContent = text;
+                    domainHint.textContent = `Fixed to ${text} with seed-generated sample rows.`;
+                    openSchemaBtn.classList.add("hidden");
+                } else {
+                    chipDomain.textContent = "Random domain";
+                    domainHint.textContent = `Picks 1 of ${domainSelect.options.length - 2} domains deterministically from your seed.`;
+                    openSchemaBtn.classList.add("hidden");
+                }
+            };
+
             seedInput.value = makeRandomSeed();
+            updateConfigChip();
+
+            seedInput.addEventListener("input", updateConfigChip);
             document.getElementById("randomize-seed").addEventListener("click", () => {
                 seedInput.value = makeRandomSeed();
                 seedInput.dispatchEvent(new Event("input", { bubbles: true }));
             });
+            document.getElementById("copy-seed").addEventListener("click", (e) => {
+                copyText(seedInput.value.trim(), e.currentTarget);
+            });
+
+            // --- Customize Disclosure ---
+            const toggleCustomize = document.getElementById("toggle-customize");
+            const customizePanel = document.getElementById("customize-disclosure");
+            const setCustomizeOpen = (open) => {
+                customizePanel.dataset.open = open ? "true" : "false";
+                toggleCustomize.setAttribute("aria-expanded", open ? "true" : "false");
+                toggleCustomize.textContent = open ? "Hide" : "Customize";
+            };
+            toggleCustomize.addEventListener("click", () => {
+                setCustomizeOpen(customizePanel.dataset.open !== "true");
+            });
+
+            // --- Live Idle Queue Status Pill ---
+            const liveDot = document.getElementById("live-status-dot");
+            const liveText = document.getElementById("live-status-text");
+            let isGenerating = false;
+
+            const refreshIdleStatus = async () => {
+                if (isGenerating || document.hidden) return;
+                try {
+                    const res = await fetch("/queue/status", { cache: "no-store" });
+                    if (!res.ok) return;
+                    const q = await res.json();
+                    const avg = Math.max(2, Math.round(q.avg_duration_seconds || 4));
+                    if (q.waiting > 0) {
+                        liveDot.classList.add("busy");
+                        liveText.textContent = `${q.waiting} waiting · ~${q.estimated_wait_seconds || avg}s wait`;
+                    } else if (q.active > 0) {
+                        liveDot.classList.add("busy");
+                        liveText.textContent = `1 job running · ~${avg}s wait`;
+                    } else {
+                        liveDot.classList.remove("busy");
+                        liveText.textContent = `Ready · ~${avg}s generation`;
+                    }
+                } catch {}
+            };
+            refreshIdleStatus();
+            setInterval(refreshIdleStatus, 6000);
 
             // --- Guide Modal ---
-            const modal = document.getElementById("guide-modal");
-            document.getElementById("open-guide").addEventListener("click", () => modal.showModal());
-            document.getElementById("close-guide").addEventListener("click", () => modal.close());
-            document.getElementById("done-guide").addEventListener("click", () => modal.close());
-            modal.addEventListener("click", (e) => {
-                if (e.target === modal) modal.close();
-            });
+            const guideModal = document.getElementById("guide-modal");
+            document.getElementById("open-guide").addEventListener("click", () => guideModal.showModal());
+            document.getElementById("close-guide").addEventListener("click", () => guideModal.close());
+            document.getElementById("done-guide").addEventListener("click", () => guideModal.close());
+            guideModal.addEventListener("click", (e) => { if (e.target === guideModal) guideModal.close(); });
 
-            // --- Accessible Validation Sync ---
-            const form = document.getElementById("generate-form");
-            const supportsUserInvalid = CSS.supports("selector(:user-invalid)");
-            const announcer = document.createElement("div");
-            announcer.setAttribute("aria-live", "polite");
-            announcer.classList.add("visually-hidden");
-            document.body.append(announcer);
-
-            let announceTimer;
-            const linkError = (el, shown) => {
-                const id = el.dataset.error;
-                if (!id) return;
-                const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter((x) => x && x !== id);
-                if (shown) ids.push(id);
-                if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
-                else el.removeAttribute("aria-describedby");
-            };
-
-            const syncField = (el, force = false, announce = false) => {
-                if (!el.matches?.("input")) return;
-                const bad = supportsUserInvalid
-                    ? (el.matches(":user-invalid") || (force && !el.validity.valid))
-                    : (force && !el.validity.valid);
-                if (!supportsUserInvalid && force) {
-                    el.classList.toggle("user-invalid-fallback", !el.validity.valid);
-                }
-                el.setAttribute("aria-invalid", bad ? "true" : "false");
-                linkError(el, bad);
-                if (bad && announce) {
-                    const errEl = document.getElementById(el.dataset.error);
-                    if (errEl) {
-                        clearTimeout(announceTimer);
-                        announcer.textContent = "";
-                        announceTimer = setTimeout(() => { announcer.textContent = errEl.textContent.trim(); }, 350);
-                    }
-                }
-            };
-
-            form.querySelectorAll("input[required]").forEach((el) => syncField(el));
-            form.addEventListener("blur", (e) => {
-                if (e.target.dataset?.error) syncField(e.target, !supportsUserInvalid, true);
-            }, true);
-            form.addEventListener("input", (e) => {
-                if (e.target.dataset?.error) syncField(e.target, !supportsUserInvalid, false);
-            });
-
-            // --- Custom Schema Panel (Builder / JSON / SQL) ---
-            const domainSelect = document.getElementById("domain_key");
-            const customPanel = document.getElementById("custom-schema-panel");
-            const modeInput = document.getElementById("custom_schema_mode");
-            const hiddenSchemaInput = document.getElementById("custom_schema");
-            const schemaNameInput = document.getElementById("custom_schema_name");
+            // --- Custom Schema Modal (Plain-English Builder + JSON + SQL + Draft Guard) ---
+            const schemaModal = document.getElementById("schema-modal");
+            const modalNameInput = document.getElementById("modal-schema-name");
+            const modalSaveCheck = document.getElementById("modal-save-schema");
+            const draftGuard = document.getElementById("draft-guard");
             const builderContainer = document.getElementById("builder-tables");
             const jsonText = document.getElementById("custom-json-text");
             const sqlText = document.getElementById("custom-sql-text");
-            const tabButtons = document.querySelectorAll(".schema-tab");
+            const tabButtons = document.querySelectorAll(".tab-btn");
+
+            const FRIENDLY_TYPES = [
+                { label: "ID / Integer", value: "INT" },
+                { label: "Short Text", value: "VARCHAR(100)" },
+                { label: "Long Text", value: "VARCHAR(200)" },
+                { label: "Price / Decimal", value: "DECIMAL(10,2)" },
+                { label: "Date", value: "DATE" },
+                { label: "Small Number", value: "TINYINT" },
+            ];
 
             const SAMPLE_SCHEMA = {
                 display_name: "Pet Boarding",
@@ -749,7 +586,7 @@
                         columns: [
                             { name: "kennel_id", type: "INT", primary_key: true, auto_increment: true, not_null: false, unique: false, default: null },
                             { name: "kennel_name", type: "VARCHAR(100)", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
-                            { name: "city", type: "VARCHAR(80)", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
+                            { name: "city", type: "VARCHAR(100)", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
                             { name: "capacity", type: "INT", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
                         ],
                         foreign_keys: [],
@@ -759,8 +596,8 @@
                         columns: [
                             { name: "room_id", type: "INT", primary_key: true, auto_increment: true, not_null: false, unique: false, default: null },
                             { name: "kennel_id", type: "INT", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
-                            { name: "room_label", type: "VARCHAR(50)", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
-                            { name: "daily_rate", type: "DECIMAL(8,2)", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
+                            { name: "room_label", type: "VARCHAR(100)", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
+                            { name: "daily_rate", type: "DECIMAL(10,2)", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
                         ],
                         foreign_keys: [{ column: "kennel_id", references_table: "kennels", references_column: "kennel_id" }],
                     },
@@ -768,9 +605,9 @@
                         name: "pets",
                         columns: [
                             { name: "pet_id", type: "INT", primary_key: true, auto_increment: true, not_null: false, unique: false, default: null },
-                            { name: "pet_name", type: "VARCHAR(80)", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
-                            { name: "owner_email", type: "VARCHAR(120)", primary_key: false, auto_increment: false, not_null: true, unique: true, default: null },
-                            { name: "phone", type: "VARCHAR(20)", primary_key: false, auto_increment: false, not_null: false, unique: false, default: null },
+                            { name: "pet_name", type: "VARCHAR(100)", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
+                            { name: "owner_email", type: "VARCHAR(100)", primary_key: false, auto_increment: false, not_null: true, unique: true, default: null },
+                            { name: "phone", type: "VARCHAR(100)", primary_key: false, auto_increment: false, not_null: false, unique: false, default: null },
                         ],
                         foreign_keys: [],
                     },
@@ -781,7 +618,7 @@
                             { name: "room_id", type: "INT", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
                             { name: "pet_id", type: "INT", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
                             { name: "check_in", type: "DATE", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
-                            { name: "total_fee", type: "DECIMAL(8,2)", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
+                            { name: "total_fee", type: "DECIMAL(10,2)", primary_key: false, auto_increment: false, not_null: true, unique: false, default: null },
                         ],
                         foreign_keys: [
                             { column: "room_id", references_table: "rooms", references_column: "room_id" },
@@ -832,110 +669,259 @@ CREATE TABLE stays (
   FOREIGN KEY (pet_id) REFERENCES pets(pet_id)
 );`;
 
-            const builderState = JSON.parse(JSON.stringify(SAMPLE_SCHEMA.main_tables));
+            let committedBuilder = JSON.parse(JSON.stringify(SAMPLE_SCHEMA.main_tables));
+            let draftBuilder = JSON.parse(JSON.stringify(committedBuilder));
+            let draftMode = "builder";
+            let draftDirty = false;
+            let lastAppliedSnapshot = "";
+
+            const getDraftSnapshot = () => JSON.stringify({
+                name: modalNameInput.value,
+                mode: draftMode,
+                save: modalSaveCheck.checked,
+                builder: draftBuilder,
+                json: jsonText.value,
+                sql: sqlText.value,
+            });
+
+            const markDirty = () => {
+                draftDirty = getDraftSnapshot() !== lastAppliedSnapshot;
+            };
+
+            const getPkChoices = (excludeIdx) => {
+                const list = [];
+                draftBuilder.forEach((t, idx) => {
+                    if (idx === excludeIdx) return;
+                    const pk = t.columns.find((c) => c.primary_key);
+                    if (pk && t.name) list.push({ table: t.name, col: pk.name });
+                });
+                return list;
+            };
 
             const renderBuilder = () => {
                 builderContainer.innerHTML = "";
-                builderState.forEach((tbl, ti) => {
+                draftBuilder.forEach((tbl, ti) => {
                     const box = document.createElement("div");
-                    box.className = "rounded-lg border border-stone-200 bg-white p-2.5 space-y-1.5";
-                    const header = document.createElement("div");
-                    header.className = "flex items-center gap-2";
-                    header.innerHTML = `<span class="text-[10px] font-mono-clean text-stone-400">T${ti + 1}</span>`;
+                    box.className = "table-card";
+
+                    const head = document.createElement("div");
+                    head.className = "table-head";
+                    const badge = document.createElement("span");
+                    badge.className = "table-badge";
+                    badge.textContent = `T${ti + 1}`;
                     const nameIn = document.createElement("input");
                     nameIn.type = "text";
                     nameIn.value = tbl.name;
-                    nameIn.className = "flex-1 rounded-md bg-stone-50 border border-stone-200 px-2 py-1 text-[11px] font-mono-clean text-stone-900 focus:outline-none focus:border-teal-600";
+                    nameIn.className = "field field-sm field-mono";
+                    nameIn.style.flex = "1";
                     nameIn.addEventListener("input", () => {
                         const oldName = tbl.name;
                         tbl.name = nameIn.value.trim();
-                        builderState.forEach((other) => {
+                        draftBuilder.forEach((other) => {
                             other.foreign_keys.forEach((fk) => {
                                 if (fk.references_table === oldName) fk.references_table = tbl.name;
                             });
                         });
+                        markDirty();
                     });
-                    header.appendChild(nameIn);
                     const addColBtn = document.createElement("button");
                     addColBtn.type = "button";
-                    addColBtn.textContent = "+ col";
-                    addColBtn.className = "text-[10px] font-semibold text-teal-700 hover:text-teal-900 cursor-pointer";
+                    addColBtn.textContent = "+ Field";
+                    addColBtn.className = "link-btn";
                     addColBtn.addEventListener("click", () => {
-                        tbl.columns.push({ name: "new_col", type: "VARCHAR(80)", primary_key: false, auto_increment: false, not_null: false, unique: false, default: null });
+                        tbl.columns.push({ name: "new_field", type: "VARCHAR(100)", primary_key: false, auto_increment: false, not_null: false, unique: false, default: null });
+                        markDirty();
                         renderBuilder();
                     });
-                    header.appendChild(addColBtn);
-                    box.appendChild(header);
+                    head.append(badge, nameIn, addColBtn);
+                    box.appendChild(head);
 
                     tbl.columns.forEach((col, ci) => {
                         const row = document.createElement("div");
-                        row.className = "grid grid-cols-[1fr_92px_auto] gap-1 items-center";
+                        row.className = "col-row";
+
                         const cn = document.createElement("input");
                         cn.type = "text";
                         cn.value = col.name;
-                        cn.className = "rounded bg-stone-50 border border-stone-200 px-1.5 py-0.5 text-[10px] font-mono-clean text-stone-800 focus:outline-none focus:border-teal-600";
-                        cn.addEventListener("input", () => { col.name = cn.value.trim(); });
+                        cn.className = "field field-sm field-mono";
+                        cn.style.padding = "0.36rem 0.55rem";
+                        cn.style.fontSize = "0.74rem";
+                        cn.addEventListener("input", () => {
+                            const oldCol = col.name;
+                            col.name = cn.value.trim();
+                            tbl.foreign_keys.forEach((fk) => { if (fk.column === oldCol) fk.column = col.name; });
+                            markDirty();
+                        });
 
-                        const ct = document.createElement("input");
-                        ct.type = "text";
-                        ct.value = col.type;
-                        ct.className = "rounded bg-stone-50 border border-stone-200 px-1.5 py-0.5 text-[10px] font-mono-clean text-stone-600 focus:outline-none focus:border-teal-600";
-                        ct.addEventListener("input", () => { col.type = ct.value.trim().toUpperCase(); });
+                        const sel = document.createElement("select");
+                        sel.className = "field field-sm";
+                        sel.style.padding = "0.34rem 0.45rem";
+                        sel.style.fontSize = "0.72rem";
+                        const hasMatch = FRIENDLY_TYPES.some((ft) => ft.value === col.type);
+                        FRIENDLY_TYPES.forEach((ft) => {
+                            const opt = document.createElement("option");
+                            opt.value = ft.value;
+                            opt.textContent = ft.label;
+                            if (ft.value === col.type) opt.selected = true;
+                            sel.appendChild(opt);
+                        });
+                        if (!hasMatch) {
+                            const customOpt = document.createElement("option");
+                            customOpt.value = col.type;
+                            customOpt.textContent = col.type;
+                            customOpt.selected = true;
+                            sel.appendChild(customOpt);
+                        }
+                        sel.addEventListener("change", () => {
+                            col.type = sel.value;
+                            markDirty();
+                        });
 
-                        const flags = document.createElement("div");
-                        flags.className = "flex items-center gap-1 text-[9px] font-mono-clean";
-                        const pkTag = col.primary_key ? `<span class="px-1 rounded bg-emerald-50 border border-emerald-200 text-teal-800 font-semibold">PK</span>` : "";
-                        const rmBtn = !col.primary_key && tbl.columns.length > 1
-                            ? `<button type="button" class="text-stone-400 hover:text-rose-600 cursor-pointer px-0.5" title="Remove column">&times;</button>`
-                            : "";
-                        flags.innerHTML = pkTag + rmBtn;
-                        const btnEl = flags.querySelector("button");
-                        if (btnEl) {
-                            btnEl.addEventListener("click", () => {
+                        const right = document.createElement("div");
+                        if (col.primary_key) {
+                            const pk = document.createElement("span");
+                            pk.className = "pk-pill";
+                            pk.textContent = "PK";
+                            right.appendChild(pk);
+                        } else if (tbl.columns.length > 1) {
+                            const rm = document.createElement("button");
+                            rm.type = "button";
+                            rm.className = "col-rm";
+                            rm.title = "Remove field";
+                            rm.textContent = "×";
+                            rm.addEventListener("click", () => {
                                 tbl.columns.splice(ci, 1);
+                                tbl.foreign_keys = tbl.foreign_keys.filter((fk) => fk.column !== col.name);
+                                markDirty();
                                 renderBuilder();
                             });
+                            right.appendChild(rm);
                         }
-                        row.append(cn, ct, flags);
+
+                        row.append(cn, sel, right);
                         box.appendChild(row);
                     });
 
+                    // Visual FK Link Picker
                     if (tbl.foreign_keys.length) {
-                        const fkNote = document.createElement("p");
-                        fkNote.className = "text-[10px] text-stone-500 font-mono-clean truncate";
-                        fkNote.textContent = "FK: " + tbl.foreign_keys.map((f) => `${f.column} → ${f.references_table}.${f.references_column}`).join(", ");
-                        box.appendChild(fkNote);
+                        tbl.foreign_keys.forEach((fk, fki) => {
+                            const fkRow = document.createElement("div");
+                            fkRow.className = "fk-row";
+                            const lbl = document.createElement("span");
+                            lbl.innerHTML = `<code class="mono">${fk.column}</code> links to`;
+                            const fkSel = document.createElement("select");
+                            fkSel.className = "field field-sm field-mono";
+                            fkSel.style.width = "auto";
+                            fkSel.style.padding = "0.22rem 0.45rem";
+                            fkSel.style.fontSize = "0.68rem";
+                            getPkChoices(ti).forEach((choice) => {
+                                const opt = document.createElement("option");
+                                opt.value = `${choice.table}.${choice.col}`;
+                                opt.textContent = `${choice.table}.${choice.col}`;
+                                if (fk.references_table === choice.table && fk.references_column === choice.col) {
+                                    opt.selected = true;
+                                }
+                                fkSel.appendChild(opt);
+                            });
+                            fkSel.addEventListener("change", () => {
+                                const [rt, rc] = fkSel.value.split(".");
+                                tbl.foreign_keys[fki].references_table = rt;
+                                tbl.foreign_keys[fki].references_column = rc;
+                                markDirty();
+                            });
+                            fkRow.append(lbl, fkSel);
+                            box.appendChild(fkRow);
+                        });
                     }
+
                     builderContainer.appendChild(box);
                 });
             };
-            renderBuilder();
 
-            const setSchemaMode = (mode) => {
-                modeInput.value = mode;
+            const setModalTab = (mode) => {
+                draftMode = mode;
                 ["builder", "json", "sql"].forEach((m) => {
                     document.getElementById(`mode-${m}`).classList.toggle("hidden", m !== mode);
                 });
-                tabButtons.forEach((b) => {
-                    const active = b.dataset.mode === mode;
-                    b.classList.toggle("bg-emerald-50", active);
-                    b.classList.toggle("text-teal-800", active);
-                    b.classList.toggle("text-stone-500", !active);
-                });
+                tabButtons.forEach((b) => b.setAttribute("aria-selected", b.dataset.mode === mode ? "true" : "false"));
+                markDirty();
             };
-            tabButtons.forEach((b) => b.addEventListener("click", () => setSchemaMode(b.dataset.mode)));
+            tabButtons.forEach((b) => b.addEventListener("click", () => setModalTab(b.dataset.mode)));
 
-            domainSelect.addEventListener("change", () => {
-                customPanel.classList.toggle("hidden", domainSelect.value !== "__custom__");
+            modalNameInput.addEventListener("input", markDirty);
+            modalSaveCheck.addEventListener("change", markDirty);
+            jsonText.addEventListener("input", markDirty);
+            sqlText.addEventListener("input", markDirty);
+
+            const openSchemaModal = () => {
+                draftBuilder = JSON.parse(JSON.stringify(committedBuilder));
+                modalNameInput.value = hiddenSchemaName.value || SAMPLE_SCHEMA.display_name;
+                modalSaveCheck.checked = hiddenSaveSchema.value === "1";
+                setModalTab(modeInput.value || "builder");
+                renderBuilder();
+                draftGuard.classList.add("hidden");
+                lastAppliedSnapshot = getDraftSnapshot();
+                draftDirty = false;
+                schemaModal.showModal();
+            };
+
+            const requestCloseSchemaModal = () => {
+                if (draftDirty) {
+                    draftGuard.classList.remove("hidden");
+                    return;
+                }
+                schemaModal.close();
+            };
+
+            document.getElementById("draft-keep").addEventListener("click", () => {
+                draftGuard.classList.add("hidden");
+            });
+            document.getElementById("draft-discard").addEventListener("click", () => {
+                draftGuard.classList.add("hidden");
+                draftDirty = false;
+                schemaModal.close();
+            });
+            document.getElementById("close-schema-modal").addEventListener("click", requestCloseSchemaModal);
+            document.getElementById("cancel-schema-modal").addEventListener("click", requestCloseSchemaModal);
+            schemaModal.addEventListener("cancel", (e) => {
+                if (draftDirty) {
+                    e.preventDefault();
+                    draftGuard.classList.remove("hidden");
+                }
+            });
+
+            document.getElementById("apply-schema-modal").addEventListener("click", () => {
+                const name = modalNameInput.value.trim() || "Custom Domain";
+                committedBuilder = JSON.parse(JSON.stringify(draftBuilder));
+                modeInput.value = draftMode;
+                hiddenSchemaName.value = name;
+                hiddenSaveSchema.value = modalSaveCheck.checked ? "1" : "";
+
+                if (draftMode === "builder") {
+                    hiddenSchemaInput.value = JSON.stringify({ display_name: name, main_tables: committedBuilder });
+                } else if (draftMode === "json") {
+                    hiddenSchemaInput.value = jsonText.value;
+                } else {
+                    hiddenSchemaInput.value = sqlText.value;
+                }
+
+                domainSelect.value = "__custom__";
+                updateConfigChip();
+                lastAppliedSnapshot = getDraftSnapshot();
+                draftDirty = false;
+                draftGuard.classList.add("hidden");
+                schemaModal.close();
             });
 
             document.getElementById("load-json-sample").addEventListener("click", () => {
                 jsonText.value = JSON.stringify(SAMPLE_SCHEMA, null, 2);
-                if (!schemaNameInput.value.trim()) schemaNameInput.value = SAMPLE_SCHEMA.display_name;
+                if (!modalNameInput.value.trim()) modalNameInput.value = SAMPLE_SCHEMA.display_name;
+                markDirty();
             });
             document.getElementById("load-sql-sample").addEventListener("click", () => {
                 sqlText.value = SAMPLE_SQL;
-                if (!schemaNameInput.value.trim()) schemaNameInput.value = SAMPLE_SCHEMA.display_name;
+                if (!modalNameInput.value.trim()) modalNameInput.value = SAMPLE_SCHEMA.display_name;
+                markDirty();
             });
             document.getElementById("json-file-input").addEventListener("change", async (e) => {
                 const file = e.target.files?.[0];
@@ -943,16 +929,68 @@ CREATE TABLE stays (
                 jsonText.value = await file.text();
                 try {
                     const parsed = JSON.parse(jsonText.value);
-                    if (parsed.display_name) schemaNameInput.value = parsed.display_name;
+                    if (parsed.display_name) modalNameInput.value = parsed.display_name;
                 } catch {}
+                markDirty();
             });
 
-            // --- Submit Flow ---
+            openSchemaBtn.addEventListener("click", openSchemaModal);
+            domainSelect.addEventListener("change", () => {
+                updateConfigChip();
+                if (domainSelect.value === "__custom__") {
+                    openSchemaModal();
+                }
+            });
+
+            // --- Accessible Validation Sync ---
+            const supportsUserInvalid = CSS.supports("selector(:user-invalid)");
+            const announcer = document.createElement("div");
+            announcer.setAttribute("aria-live", "polite");
+            announcer.classList.add("visually-hidden");
+            document.body.append(announcer);
+
+            let announceTimer;
+            const linkError = (el, shown) => {
+                const id = el.dataset.error;
+                if (!id) return;
+                const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter((x) => x && x !== id);
+                if (shown) ids.push(id);
+                if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+                else el.removeAttribute("aria-describedby");
+            };
+
+            const syncField = (el, force = false, announce = false) => {
+                if (!el.matches?.("input")) return;
+                const bad = supportsUserInvalid
+                    ? (el.matches(":user-invalid") || (force && !el.validity.valid))
+                    : (force && !el.validity.valid);
+                if (!supportsUserInvalid && force) {
+                    el.classList.toggle("user-invalid-fallback", !el.validity.valid);
+                }
+                el.setAttribute("aria-invalid", bad ? "true" : "false");
+                linkError(el, bad);
+                if (bad && announce) {
+                    const errEl = document.getElementById(el.dataset.error);
+                    if (errEl) {
+                        clearTimeout(announceTimer);
+                        announcer.textContent = "";
+                        announceTimer = setTimeout(() => { announcer.textContent = errEl.textContent.trim(); }, 350);
+                    }
+                }
+            };
+
+            form.querySelectorAll("input[required]").forEach((el) => syncField(el));
+            form.addEventListener("blur", (e) => {
+                if (e.target.dataset?.error) syncField(e.target, !supportsUserInvalid, true);
+            }, true);
+            form.addEventListener("input", (e) => {
+                if (e.target.dataset?.error) syncField(e.target, !supportsUserInvalid, false);
+            });
+
+            // --- Submit + Live FIFO Queue Flow + Post-Download Receipt ---
             const btn = document.getElementById("submit-btn");
             const spinner = document.getElementById("btn-spinner");
             const btnText = document.getElementById("btn-text");
-            const errBox = document.getElementById("server-error");
-            const okBox = document.getElementById("success-banner");
             const pWrap = document.getElementById("progress-wrap");
             const pFill = document.getElementById("progress-fill");
             const pText = document.getElementById("progress-text");
@@ -965,9 +1003,9 @@ CREATE TABLE stays (
             };
 
             const steps = [
-                ["25%", "Preparing MySQL database..."],
-                ["55%", "Executing 18 SQL tasks..."],
-                ["82%", "Rendering PDF & ER diagram..."],
+                ["28%", "Preparing MySQL database..."],
+                ["58%", "Executing 18 SQL tasks..."],
+                ["84%", "Rendering PDF & ER diagram..."],
             ];
             let timer;
             let queuePoller;
@@ -985,13 +1023,12 @@ CREATE TABLE stays (
             };
 
             const stopTimers = () => {
-                clearInterval(timer);
-                timer = null;
-                clearInterval(queuePoller);
-                queuePoller = null;
+                clearInterval(timer); timer = null;
+                clearInterval(queuePoller); queuePoller = null;
             };
 
             const setLoading = (loading, ticketId = "") => {
+                isGenerating = loading;
                 btn.disabled = loading;
                 spinner.classList.toggle("hidden", !loading);
                 btnText.textContent = loading ? "Generating..." : "Generate Assignment";
@@ -999,7 +1036,7 @@ CREATE TABLE stays (
                 stopTimers();
                 if (!loading) return;
 
-                pFill.style.width = "12%";
+                pFill.style.width = "14%";
                 pText.textContent = "Checking server queue...";
 
                 const pollQueue = async () => {
@@ -1008,9 +1045,8 @@ CREATE TABLE stays (
                         if (!qRes.ok) return;
                         const q = await qRes.json();
                         if (q.status === "queued" && q.position > 0) {
-                            clearInterval(timer);
-                            timer = null;
-                            pFill.style.width = "12%";
+                            clearInterval(timer); timer = null;
+                            pFill.style.width = "14%";
                             btnText.textContent = `In queue (#${q.position})`;
                             const eta = q.estimated_wait_seconds > 0 ? ` — about ~${q.estimated_wait_seconds}s wait` : "";
                             pText.textContent = `You're #${q.position} in queue${eta}. Keeping RAM & CPU light for everyone.`;
@@ -1026,10 +1062,21 @@ CREATE TABLE stays (
                 queuePoller = setInterval(pollQueue, 1200);
             };
 
+            let lastSeed = "";
+            document.getElementById("receipt-copy-seed").addEventListener("click", (e) => {
+                copyText(lastSeed || seedInput.value.trim(), e.currentTarget);
+            });
+            document.getElementById("generate-another").addEventListener("click", () => {
+                receiptPanel.classList.add("hidden");
+                form.classList.remove("hidden");
+                seedInput.value = makeRandomSeed();
+                updateConfigChip();
+                refreshIdleStatus();
+            });
+
             form.addEventListener("submit", async (e) => {
                 e.preventDefault();
                 errBox.classList.add("hidden");
-                okBox.classList.add("hidden");
 
                 let firstBad = null;
                 form.querySelectorAll("input[required]").forEach((input) => {
@@ -1042,26 +1089,15 @@ CREATE TABLE stays (
                     }
                 });
                 if (firstBad) {
+                    if (firstBad === seedInput) setCustomizeOpen(true);
                     firstBad.focus();
                     return;
                 }
 
-                if (domainSelect.value === "__custom__") {
-                    const activeMode = modeInput.value;
-                    if (activeMode === "builder") {
-                        const displayName = schemaNameInput.value.trim() || "Custom Domain";
-                        schemaNameInput.value = displayName;
-                        hiddenSchemaInput.value = JSON.stringify({
-                            display_name: displayName,
-                            main_tables: builderState,
-                        });
-                    } else if (activeMode === "json") {
-                        hiddenSchemaInput.value = jsonText.value;
-                    } else {
-                        hiddenSchemaInput.value = sqlText.value;
-                    }
-                } else {
-                    hiddenSchemaInput.value = "";
+                if (domainSelect.value === "__custom__" && !hiddenSchemaInput.value.trim()) {
+                    const name = hiddenSchemaName.value.trim() || SAMPLE_SCHEMA.display_name;
+                    hiddenSchemaName.value = name;
+                    hiddenSchemaInput.value = JSON.stringify({ display_name: name, main_tables: committedBuilder });
                 }
 
                 const ticketId = makeTicketId();
@@ -1079,8 +1115,10 @@ CREATE TABLE stays (
                     const match = (res.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/);
                     const filename = match ? match[1] : "lab_assignment.zip";
                     const usedSeed = res.headers.get("X-Generation-Seed") || seedInput.value;
+                    const usedDomain = res.headers.get("X-Domain-Key") || "—";
                     const waitedSec = parseFloat(res.headers.get("X-Queue-Wait-Seconds") || "0");
                     const saveStatus = res.headers.get("X-Schema-Save-Status") || "";
+
                     const url = URL.createObjectURL(await res.blob());
                     const a = document.createElement("a");
                     a.href = url;
@@ -1091,26 +1129,41 @@ CREATE TABLE stays (
                     setTimeout(() => URL.revokeObjectURL(url), 4000);
 
                     pFill.style.width = "100%";
-                    let msg = `Downloaded ${filename} (seed: ${usedSeed})`;
+                    lastSeed = usedSeed;
+
+                    document.getElementById("receipt-file").textContent = filename;
+                    document.getElementById("receipt-domain").textContent = usedDomain.replace(/_/g, " ");
+                    document.getElementById("receipt-seed").textContent = usedSeed;
+
+                    const waitRow = document.getElementById("receipt-wait-row");
                     if (waitedSec >= 1) {
-                        msg += ` · waited ${waitedSec.toFixed(0)}s in queue`;
+                        document.getElementById("receipt-wait").textContent = `${waitedSec.toFixed(0)}s`;
+                        waitRow.classList.remove("hidden");
+                    } else {
+                        waitRow.classList.add("hidden");
                     }
-                    if (saveStatus === "dispatched") {
-                        msg += " — Schema submitted to GitHub Actions for saving to dev.";
-                    } else if (saveStatus === "already_exists") {
-                        msg += " — A schema with that key already exists in the repo.";
-                    } else if (saveStatus === "skipped_no_token") {
-                        msg += " — Repo save skipped (GITHUB_TOKEN not configured on server).";
-                    } else if (saveStatus.startsWith("error_")) {
-                        msg += ` — Repo save failed (${saveStatus}).`;
+
+                    const saveRow = document.getElementById("receipt-save-row");
+                    if (saveStatus) {
+                        const map = {
+                            dispatched: "Submitted to GitHub Actions",
+                            already_exists: "Already in repository",
+                            skipped_no_token: "Skipped (no server token)",
+                        };
+                        document.getElementById("receipt-save").textContent = map[saveStatus] || `Failed (${saveStatus})`;
+                        saveRow.classList.remove("hidden");
+                    } else {
+                        saveRow.classList.add("hidden");
                     }
-                    okBox.textContent = msg;
-                    okBox.classList.remove("hidden");
+
+                    form.classList.add("hidden");
+                    receiptPanel.classList.remove("hidden");
                 } catch (err) {
                     errBox.textContent = err.message || "Unexpected error while generating assignment.";
                     errBox.classList.remove("hidden");
                 } finally {
                     setLoading(false);
+                    refreshIdleStatus();
                 }
             });
         })();
