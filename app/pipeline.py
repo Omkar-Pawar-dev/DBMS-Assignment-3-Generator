@@ -157,21 +157,26 @@ def run_pipeline(
     student_class: str,
     domain_key: str | None = None,
     seed_key: str | None = None,
+    custom_domain: dict | None = None,
 ) -> PipelineOutput:
     """
     Execute the full 18-task pipeline for one student submission.
     Randomization (domain, mock data, connection ID) is driven strictly by seed_key.
     Student details (name, roll number, class) do not affect the seed or generated data.
+    If `custom_domain` is provided, runs against it without mutating global DOMAIN_SCHEMAS.
     """
     effective_seed_key = (seed_key or "").strip() or generate_random_seed_key()
     seed = derive_seed_from_key(effective_seed_key)
     rng = random.Random(seed)
 
-    available = sorted(DOMAIN_SCHEMAS.keys())
-    if domain_key is None:
-        domain_key = rng.choice(available)
-
-    domain = DOMAIN_SCHEMAS[domain_key]
+    if custom_domain is not None:
+        domain = custom_domain
+        domain_key = domain_key or "custom_domain"
+    else:
+        available = sorted(DOMAIN_SCHEMAS.keys())
+        if domain_key is None:
+            domain_key = rng.choice(available)
+        domain = DOMAIN_SCHEMAS[domain_key]
     db_name = make_database_name(domain_key, domain["display_name"])
 
     executor = MySQLExecutor()
@@ -222,7 +227,7 @@ def run_pipeline(
     # TASK 2 — Insert exactly 10 records into each of 4 tables
     # ===================================================================
     insert_banners = section_banner("B.2 INSERT RECORDS (10 Records Per Table)")
-    table_data, _insert_sqls = populate_all_tables(domain_key, seed)
+    table_data, _insert_sqls = populate_all_tables(domain_key, seed, domain=domain)
 
     main_names = {t["name"] for t in main_tables}
     first_insert = True
