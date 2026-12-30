@@ -16,7 +16,8 @@
 | 9 | Expand domains 30 -> 50 and switch randomization strictly to customizable SHA-256 `seed` + Randomize button | `feat/custom-seed-and-50-domains` -> `dev` | `5de2b83` (merge `8c23c26`) | `compileall`, 50-domain schema check, `node --check` | Local on `dev` (awaiting push) |
 | 10 | Add optional specific Domain selector alongside seed randomization | `feat/optional-domain-selector` -> `dev` | `1744116` (merge `82c2d70`) | `compileall`, `app.main:app` import, `node --check` | Pushed to `origin/dev` |
 | 11 | Split 50 domains into auto-discovered `app/domains_data/*.json` + built-in validator (`python -m app.domains`) wired into CI | `refactor/domain-json-registry` -> `dev` | `baa772e` (merge `3106822`) | `compileall`, `python -m app.domains` (50/50 valid), YAML valid, fallback scan | Local on `dev` (awaiting push approval) |
-| 12 | Custom schema option (Builder / JSON / SQL) + optional "Save your schema to the public repository" checkbox triggering `save-schema.yml` on `dev` | `feat/custom-schema-and-save` -> `dev` | *pending commit* | `compileall`, `python -m app.domains`, custom schema parser tests, workflow YAML, `node --check`, fallback scan | Local on `dev` (awaiting push approval) |
+| 12 | Custom schema option (Builder / JSON / SQL) + optional "Save your schema to the public repository" checkbox triggering `save-schema.yml` on `dev` | `feat/custom-schema-and-save` -> `dev` | `0a80623` (merge `a7f8199`) | `compileall`, `python -m app.domains`, custom schema parser tests, workflow YAML, `node --check`, fallback scan | Local on `dev` (awaiting push approval) |
+| 13 | Light-theme landing page redesign (Warm Ivory & Forest Sage editorial hero + floating white card) | `fix/light-ivory-theme` -> `dev` | *pending commit* | `node --check`, Jinja render check, ID/fallback check | Local on `dev` (awaiting push approval) |
 
 ## Standing Policies
 
@@ -101,13 +102,18 @@
 - Removed the hardcoded `assert len(DOMAIN_SCHEMAS) == 50` and fixed stale `"Thirty"` / `"30 distinct logical databases"` comments so adding a new domain only requires dropping a single JSON file into `app/domains_data/`.
 - Added `Validate domain JSON schemas` (`python -m app.domains`) to the `lint-and-build` job in `.github/workflows/ci-cd.yml`.
 
-### Step 12 — Custom Schema Option & GitHub Actions Save
+### Step 12 — Custom Schema Option & GitHub Actions Save (`0a80623`, merged as `a7f8199`)
 - Added `app/custom_schema.py` supporting `builder`, `json`, and `sql` (`CREATE TABLE`) parsing/normalization into `app/domains_data/` format, strict `validate_domain()` checks, and server-side `dispatch_save_schema_workflow()` (via GitHub REST API `workflow_dispatch`, safely returning `skipped_no_token` if `GITHUB_TOKEN` is unset).
 - Added optional `domain` parameter to `populate_all_tables()` (`app/faker_data.py`) and `custom_domain` parameter to `run_pipeline()` (`app/pipeline.py`) so custom schemas run in isolation without mutating global `DOMAIN_SCHEMAS`.
 - Updated `POST /generate` (`app/main.py`) to handle `domain_key="__custom__"`, accept `custom_schema`, `custom_schema_mode`, `custom_schema_name`, and `save_schema`, and return `X-Domain-Key` and `X-Schema-Save-Status` headers.
 - Added `.github/workflows/save-schema.yml` (`workflow_dispatch`) to validate the domain key & JSON via `python -m app.domains`, write `app/domains_data/<domain_key>.json` (no overwrites), and commit/push directly to `dev`.
 - Updated `app/templates/index.html` to add `Custom schema…` in the **Domain** selector, revealing a compact **Builder | JSON | SQL** editor (with sample loaders & `.json` file upload) plus the **Save your schema to the public repository** checkbox.
 - Updated `USER_FLOWS.md` and `DECISIONS.md`.
+
+### Step 13 — Warm Ivory & Forest Sage Light Theme
+- Replaced the dark charcoal theme in `app/templates/index.html` with a sunlit warm ivory paper background (`#faf9f6`, faint dot grid & soft ambient washes), crisp white elevated card, warm alabaster inputs, and deep forest-sage accents (`#0f766e` / `#047857`).
+- Upgraded typography with `Instrument Serif` (editorial hero headline), `Plus Jakarta Sans` (body/UI), and `JetBrains Mono` (seed/schema fields).
+- Kept a single spacious centered hero above the floating card with a refined 3D cube badge, dynamic `{{ domains|length }}` eyebrow pill, 2-column Roll Number/Class row, and full parity for validation, custom schemas, GitHub save checkbox, guide modal, and motion pause toggle.
 
 ## Future Evolution Agenda
 

@@ -4,46 +4,66 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DBMS Assignment 3 Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
-            color-scheme: dark;
-            --bg-top: #0b0d10;
-            --bg-bottom: #12151b;
-            --card-bg: rgba(22, 26, 33, 0.8);
-            --card-border: rgba(255, 255, 255, 0.09);
-            --accent: #10b981;
-            --accent-bright: #34d399;
-            --accent-deep: #047857;
-            --text: #f5f5f4;
-            --muted: #a1a1aa;
-            --danger: #fb7185;
+            color-scheme: light;
+            --bg-paper: #faf9f6;
+            --bg-soft: #f3f1ec;
+            --card-bg: #ffffff;
+            --card-border: #e6e2d8;
+            --ink: #1c1917;
+            --ink-soft: #57534e;
+            --ink-muted: #78716c;
+            --accent: #0f766e;
+            --accent-hover: #0d665f;
+            --accent-bright: #059669;
+            --accent-tint: #ecfdf5;
+            --accent-border: #a7f3d0;
+            --danger: #be123c;
+            --danger-bg: #fff1f2;
+            --danger-border: #fecdd3;
         }
 
         body {
             min-height: 100vh;
-            background:
-                radial-gradient(ellipse 70% 45% at 50% -5%, rgba(16, 185, 129, 0.14), transparent 58%),
-                radial-gradient(ellipse 50% 40% at 85% 95%, rgba(245, 158, 11, 0.05), transparent 60%),
-                linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
-            color: var(--text);
+            font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-paper);
+            background-image:
+                radial-gradient(ellipse 68% 42% at 50% -6%, rgba(15, 118, 110, 0.09), transparent 62%),
+                radial-gradient(ellipse 46% 36% at 88% 92%, rgba(217, 119, 6, 0.055), transparent 62%),
+                radial-gradient(rgba(28, 25, 23, 0.055) 1px, transparent 1px);
+            background-size: auto, auto, 24px 24px;
+            color: var(--ink);
             font-feature-settings: "cv02", "cv03", "cv04", "cv11";
         }
 
-        /* --- Subtle 3D Tilt Stage --- */
+        .font-serif-display {
+            font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+        }
+
+        .font-mono-clean {
+            font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        /* --- Subtle Elevated Card Stage --- */
         .stage {
-            perspective: 1200px;
+            perspective: 1400px;
         }
 
         .card {
             position: relative;
             background: var(--card-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--card-border);
-            box-shadow: 0 32px 64px -24px rgba(2, 6, 23, 0.85);
+            box-shadow:
+                0 28px 64px -26px rgba(15, 23, 20, 0.14),
+                0 8px 20px -10px rgba(15, 23, 20, 0.06),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
             transform-style: preserve-3d;
-            transition: transform 0.22s ease-out;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
             overflow: hidden;
         }
 
@@ -52,11 +72,11 @@
             inset: 0;
             pointer-events: none;
             opacity: 0;
-            transition: opacity 0.3s ease;
+            transition: opacity 0.35s ease;
             background: radial-gradient(
-                circle 220px at var(--gx, 50%) var(--gy, 50%),
-                rgba(52, 211, 153, 0.11),
-                transparent 70%
+                circle 260px at var(--gx, 50%) var(--gy, 50%),
+                rgba(15, 118, 110, 0.055),
+                transparent 72%
             );
         }
 
@@ -66,32 +86,41 @@
 
         @media (prefers-reduced-motion: no-preference) {
             body:not(.motion-paused) .enter {
-                animation: card-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+                animation: card-in 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+            body:not(.motion-paused) .enter-delay {
+                animation: card-in 0.68s 0.06s cubic-bezier(0.22, 1, 0.36, 1) both;
             }
         }
 
         @keyframes card-in {
             from {
                 opacity: 0;
-                transform: translate3d(0, 18px, -18px) rotateX(4deg);
+                transform: translate3d(0, 14px, 0);
             }
             to {
                 opacity: 1;
-                transform: translate3d(0, 0, 0) rotateX(0deg);
+                transform: translate3d(0, 0, 0);
             }
         }
 
-        /* --- Minimal 3D Cube Mark --- */
-        .cube-wrap {
-            width: 34px;
-            height: 34px;
+        /* --- Subtle 3D Isometric Cube Mark --- */
+        .cube-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
+            border: 1px solid #ccebe4;
+            box-shadow: 0 8px 20px -10px rgba(15, 118, 110, 0.35), inset 0 1px 0 #fff;
+            display: grid;
+            place-items: center;
             perspective: 180px;
             margin: 0 auto 1rem;
         }
 
         .cube {
-            width: 100%;
-            height: 100%;
+            width: 22px;
+            height: 22px;
             position: relative;
             transform-style: preserve-3d;
             transform: rotateX(-24deg) rotateY(36deg);
@@ -99,96 +128,110 @@
 
         @media (prefers-reduced-motion: no-preference) {
             body:not(.motion-paused) .cube {
-                animation: spin-cube 14s linear infinite;
+                animation: spin-cube 16s linear infinite;
             }
         }
 
         @keyframes spin-cube {
-            from { transform: rotateX(-22deg) rotateY(0deg); }
-            to   { transform: rotateX(-22deg) rotateY(360deg); }
+            from { transform: rotateX(-24deg) rotateY(0deg); }
+            to   { transform: rotateX(-24deg) rotateY(360deg); }
         }
 
         .face {
             position: absolute;
-            inset: 5px;
-            border: 1px solid rgba(52, 211, 153, 0.6);
-            background: rgba(16, 185, 129, 0.08);
-            border-radius: 4px;
+            inset: 3px;
+            border: 1.25px solid rgba(15, 118, 110, 0.62);
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 3px;
         }
 
-        .f1 { transform: translateZ(12px); }
-        .f2 { transform: rotateY(180deg) translateZ(12px); }
-        .f3 { transform: rotateY(90deg) translateZ(12px); }
-        .f4 { transform: rotateY(-90deg) translateZ(12px); }
-        .f5 { transform: rotateX(90deg) translateZ(12px); }
-        .f6 { transform: rotateX(-90deg) translateZ(12px); }
+        .f1 { transform: translateZ(8px); }
+        .f2 { transform: rotateY(180deg) translateZ(8px); }
+        .f3 { transform: rotateY(90deg) translateZ(8px); }
+        .f4 { transform: rotateY(-90deg) translateZ(8px); }
+        .f5 { transform: rotateX(90deg) translateZ(8px); }
+        .f6 { transform: rotateX(-90deg) translateZ(8px); }
 
-        /* --- Clean Inputs --- */
+        /* --- Refined Alabaster Inputs --- */
         .field {
             width: 100%;
-            padding: 0.78rem 0.95rem;
-            border-radius: 0.7rem;
-            background: rgba(9, 11, 15, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            color: var(--text);
-            font-size: 0.95rem;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            padding: 0.72rem 0.92rem;
+            border-radius: 0.75rem;
+            background: #faf9f7;
+            border: 1px solid #ddd9cf;
+            color: var(--ink);
+            font-size: 0.92rem;
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .field:hover:not(:focus) {
+            border-color: #c8c2b5;
         }
 
         .field::placeholder {
-            color: #71717a;
+            color: #a8a29e;
         }
 
         .field:focus {
             outline: none;
+            background: #ffffff;
             border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+            box-shadow: 0 0 0 3.5px rgba(15, 118, 110, 0.14);
         }
 
         .err {
             display: none;
             color: var(--danger);
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             margin-top: 0.3rem;
         }
 
         :is(.field:user-invalid, .field.user-invalid-fallback) {
-            border-color: rgba(248, 113, 113, 0.75);
+            border-color: #f43f5e;
+            background: #fff8f9;
         }
 
         :is(.field:user-invalid, .field.user-invalid-fallback) + .err {
             display: block;
         }
 
-        /* --- Tactile 3D Submit Button --- */
+        /* --- Forest Sage Primary Button --- */
         .btn-primary {
-            background: linear-gradient(135deg, #10b981, #059669);
-            box-shadow: 0 4px 0 #047857, 0 12px 24px -10px rgba(16, 185, 129, 0.5);
+            background: linear-gradient(135deg, #0f766e 0%, #047857 100%);
+            box-shadow:
+                0 1px 0 rgba(255, 255, 255, 0.22) inset,
+                0 3px 0 #065f46,
+                0 12px 24px -10px rgba(15, 118, 110, 0.45);
             transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.2s ease;
         }
 
         .btn-primary:hover:not(:disabled) {
-            filter: brightness(1.06);
-            transform: translateY(-1.5px);
-            box-shadow: 0 5.5px 0 #047857, 0 16px 28px -10px rgba(52, 211, 153, 0.55);
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+            box-shadow:
+                0 1px 0 rgba(255, 255, 255, 0.28) inset,
+                0 4px 0 #065f46,
+                0 16px 28px -10px rgba(15, 118, 110, 0.5);
         }
 
         .btn-primary:active:not(:disabled) {
-            transform: translateY(2.5px);
-            box-shadow: 0 1.5px 0 #047857, 0 4px 10px -4px rgba(16, 185, 129, 0.35);
+            transform: translateY(2px);
+            box-shadow:
+                0 1px 0 #065f46,
+                0 4px 10px -4px rgba(15, 118, 110, 0.3);
         }
 
         .btn-primary:disabled {
-            opacity: 0.75;
+            opacity: 0.72;
             cursor: wait;
         }
 
         /* --- Spinner --- */
         .spinner {
-            width: 16px;
-            height: 16px;
+            width: 15px;
+            height: 15px;
             border: 2px solid rgba(255, 255, 255, 0.35);
-            border-top-color: #fff;
+            border-top-color: #ffffff;
             border-radius: 9999px;
             display: inline-block;
         }
@@ -203,17 +246,17 @@
             to { transform: rotate(360deg); }
         }
 
-        /* --- Clean Native Guide Modal (<dialog>) --- */
+        /* --- Crisp White Native Guide Modal (<dialog>) --- */
         dialog#guide-modal {
-            background: #14181f;
-            color: var(--text);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 1rem;
+            background: #ffffff;
+            color: var(--ink);
+            border: 1px solid var(--card-border);
+            border-radius: 1.25rem;
             padding: 0;
             width: min(92vw, 32rem);
-            box-shadow: 0 32px 72px -18px rgba(0, 0, 0, 0.85);
+            box-shadow: 0 32px 72px -20px rgba(15, 23, 20, 0.22);
             opacity: 0;
-            transform: translateY(10px) scale(0.98);
+            transform: translateY(10px) scale(0.985);
             transition: opacity 0.22s ease, transform 0.22s ease, overlay 0.22s allow-discrete, display 0.22s allow-discrete;
         }
 
@@ -225,13 +268,13 @@
         @starting-style {
             dialog#guide-modal[open] {
                 opacity: 0;
-                transform: translateY(10px) scale(0.98);
+                transform: translateY(10px) scale(0.985);
             }
         }
 
         dialog#guide-modal::backdrop {
-            background: rgba(2, 6, 23, 0.72);
-            backdrop-filter: blur(6px);
+            background: rgba(28, 25, 23, 0.32);
+            backdrop-filter: blur(5px);
         }
 
         .visually-hidden:where(:not(:focus-within, :active)) {
@@ -248,49 +291,54 @@
     </style>
 </head>
 <body class="antialiased flex flex-col min-h-screen">
-    <!-- Quiet Corner Controls -->
-    <div class="fixed top-4 right-4 z-20">
+    <!-- Quiet Top-Right Motion Toggle -->
+    <header class="fixed top-4 right-4 z-20">
         <button
             type="button"
             id="motion-toggle"
-            class="text-xs text-slate-400 hover:text-slate-200 px-3 py-1.5 rounded-full border border-slate-700/70 bg-slate-900/60 backdrop-blur transition-colors"
+            class="text-xs font-medium text-stone-600 hover:text-teal-800 px-3 py-1.5 rounded-full border border-stone-200/90 bg-white/80 backdrop-blur-md shadow-sm transition-colors cursor-pointer"
         >
             Pause motion
         </button>
-    </div>
+    </header>
 
-    <!-- Centered Minimal Workspace -->
-    <main class="flex-1 flex items-center justify-center p-6">
-        <div class="w-full max-w-[440px] stage">
-            <div id="tilt-card" class="card enter rounded-2xl p-8 sm:p-9">
+    <!-- Spacious Centered Hero + Floating Card -->
+    <main class="flex-1 flex flex-col items-center justify-center px-5 py-12 sm:py-16">
+        <div class="w-full max-w-[460px] stage">
+            <!-- Editorial Hero Header -->
+            <div class="text-center mb-7 enter">
+                <div class="cube-badge" aria-hidden="true">
+                    <div class="cube">
+                        <div class="face f1"></div>
+                        <div class="face f2"></div>
+                        <div class="face f3"></div>
+                        <div class="face f4"></div>
+                        <div class="face f5"></div>
+                        <div class="face f6"></div>
+                    </div>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-emerald-50 text-teal-800 border border-emerald-200/80 mb-3">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                    {{ domains|length }} Domains · 18 SQL Tasks
+                </span>
+                <h1 class="font-serif-display text-4xl sm:text-[2.75rem] leading-[1.08] tracking-tight text-stone-900">
+                    DBMS Assignment <span class="italic text-teal-800">Generator</span>
+                </h1>
+                <p class="mt-2.5 text-sm text-stone-500 max-w-sm mx-auto leading-relaxed">
+                    Generate a reproducible MySQL lab PDF and ER diagram from a single seed or your own schema.
+                </p>
+            </div>
+
+            <!-- Crisp Floating White Card -->
+            <div id="tilt-card" class="card enter-delay rounded-2xl p-6 sm:p-8">
                 <div class="card-glare" aria-hidden="true"></div>
 
                 <div class="relative z-10">
-                    <!-- Minimal 3D Mark + Title -->
-                    <div class="text-center mb-8">
-                        <div class="cube-wrap" aria-hidden="true">
-                            <div class="cube">
-                                <div class="face f1"></div>
-                                <div class="face f2"></div>
-                                <div class="face f3"></div>
-                                <div class="face f4"></div>
-                                <div class="face f5"></div>
-                                <div class="face f6"></div>
-                            </div>
-                        </div>
-                        <h1 class="text-2xl font-semibold tracking-tight text-white">
-                            DBMS Assignment 3
-                        </h1>
-                        <p class="mt-1.5 text-sm text-slate-400">
-                            Generate your MySQL lab PDF and ER diagram
-                        </p>
-                    </div>
-
                     <!-- Server Error -->
                     <div
                         id="server-error"
                         role="alert"
-                        class="mb-5 px-4 py-3 rounded-lg bg-red-500/15 border border-red-400/40 text-red-200 text-sm {% if not error %}hidden{% endif %}"
+                        class="mb-5 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm {% if not error %}hidden{% endif %}"
                     >
                         {% if error %}{{ error }}{% endif %}
                     </div>
@@ -299,13 +347,13 @@
                     <div
                         id="success-banner"
                         role="status"
-                        class="mb-5 px-4 py-3 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-sm hidden"
+                        class="mb-5 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm hidden"
                     ></div>
 
                     <!-- Form -->
                     <form id="generate-form" method="POST" action="/generate" class="space-y-4" novalidate>
                         <div>
-                            <label for="student_name" class="block text-xs font-medium text-slate-300 mb-1.5">
+                            <label for="student_name" class="block text-xs font-semibold text-stone-700 mb-1.5">
                                 Student Name
                             </label>
                             <input
@@ -322,42 +370,44 @@
                             <p id="name-error" class="err">Enter your full name (at least 2 characters).</p>
                         </div>
 
-                        <div>
-                            <label for="roll_number" class="block text-xs font-medium text-slate-300 mb-1.5">
-                                Roll Number
-                            </label>
-                            <input
-                                type="text"
-                                id="roll_number"
-                                name="roll_number"
-                                required
-                                pattern="[A-Za-z0-9][A-Za-z0-9_\-\s]{1,24}"
-                                placeholder="e.g. CS2024001"
-                                data-error="roll-error"
-                                class="field"
-                            />
-                            <p id="roll-error" class="err">Use 2–25 letters, numbers, spaces, hyphens, or underscores.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="roll_number" class="block text-xs font-semibold text-stone-700 mb-1.5">
+                                    Roll Number
+                                </label>
+                                <input
+                                    type="text"
+                                    id="roll_number"
+                                    name="roll_number"
+                                    required
+                                    pattern="[A-Za-z0-9][A-Za-z0-9_\-\s]{1,24}"
+                                    placeholder="e.g. CS2024001"
+                                    data-error="roll-error"
+                                    class="field"
+                                />
+                                <p id="roll-error" class="err">Use 2–25 letters, numbers, spaces, hyphens, or underscores.</p>
+                            </div>
+
+                            <div>
+                                <label for="student_class" class="block text-xs font-semibold text-stone-700 mb-1.5">
+                                    Class
+                                </label>
+                                <input
+                                    type="text"
+                                    id="student_class"
+                                    name="student_class"
+                                    required
+                                    minlength="2"
+                                    placeholder="e.g. B.Tech CSE III"
+                                    data-error="class-error"
+                                    class="field"
+                                />
+                                <p id="class-error" class="err">Enter your class or division.</p>
+                            </div>
                         </div>
 
                         <div>
-                            <label for="student_class" class="block text-xs font-medium text-slate-300 mb-1.5">
-                                Class
-                            </label>
-                            <input
-                                type="text"
-                                id="student_class"
-                                name="student_class"
-                                required
-                                minlength="2"
-                                placeholder="e.g. B.Tech CSE III Year"
-                                data-error="class-error"
-                                class="field"
-                            />
-                            <p id="class-error" class="err">Enter your class or division.</p>
-                        </div>
-
-                        <div>
-                            <label for="seed" class="block text-xs font-medium text-slate-300 mb-1.5">
+                            <label for="seed" class="block text-xs font-semibold text-stone-700 mb-1.5">
                                 Seed
                             </label>
                             <div class="flex gap-2">
@@ -370,25 +420,25 @@
                                     placeholder="Random seed"
                                     aria-describedby="seed-hint"
                                     data-error="seed-error"
-                                    class="field font-mono text-sm"
+                                    class="field font-mono-clean text-sm"
                                 />
                                 <button
                                     type="button"
                                     id="randomize-seed"
-                                    class="shrink-0 px-3.5 py-2 rounded-[0.7rem] text-xs font-medium text-zinc-200 bg-zinc-900/90 hover:bg-zinc-800 border border-white/12 hover:border-emerald-400/40 transition-colors cursor-pointer"
+                                    class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-700 bg-stone-100 hover:bg-emerald-50 hover:text-teal-800 border border-stone-200 hover:border-emerald-200 transition-colors cursor-pointer"
                                 >
                                     Randomize
                                 </button>
                             </div>
                             <p id="seed-error" class="err">Enter a seed or click Randomize.</p>
-                            <p id="seed-hint" class="mt-1.5 text-[11px] text-zinc-400">
+                            <p id="seed-hint" class="mt-1.5 text-[11px] text-stone-500">
                                 Keep this seed if you want to replicate these results next time.
                             </p>
                         </div>
 
                         <div>
-                            <label for="domain_key" class="block text-xs font-medium text-slate-300 mb-1.5">
-                                Domain <span class="text-zinc-500 font-normal">(optional)</span>
+                            <label for="domain_key" class="block text-xs font-semibold text-stone-700 mb-1.5">
+                                Domain <span class="text-stone-400 font-normal">(optional)</span>
                             </label>
                             <select
                                 id="domain_key"
@@ -406,14 +456,14 @@
                         <!-- Custom Schema Panel (hidden unless "Custom schema…" is selected) -->
                         <div
                             id="custom-schema-panel"
-                            class="hidden rounded-xl border border-white/10 bg-zinc-950/60 p-3.5 space-y-3"
+                            class="hidden rounded-xl border border-stone-200 bg-[#f6f5f1] p-3.5 space-y-3"
                         >
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-medium text-emerald-300">Custom Schema</span>
-                                <div class="inline-flex rounded-lg border border-white/10 bg-zinc-900/80 p-0.5 text-[11px]" role="tablist" aria-label="Custom schema input mode">
-                                    <button type="button" data-mode="builder" class="schema-tab px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer bg-emerald-500/20 text-emerald-200">Builder</button>
-                                    <button type="button" data-mode="json" class="schema-tab px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer text-zinc-400 hover:text-white">JSON</button>
-                                    <button type="button" data-mode="sql" class="schema-tab px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer text-zinc-400 hover:text-white">SQL</button>
+                                <span class="text-xs font-semibold text-teal-800">Custom Schema</span>
+                                <div class="inline-flex rounded-lg border border-stone-200 bg-white p-0.5 text-[11px]" role="tablist" aria-label="Custom schema input mode">
+                                    <button type="button" data-mode="builder" class="schema-tab px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer bg-emerald-50 text-teal-800">Builder</button>
+                                    <button type="button" data-mode="json" class="schema-tab px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer text-stone-500 hover:text-stone-800">JSON</button>
+                                    <button type="button" data-mode="sql" class="schema-tab px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer text-stone-500 hover:text-stone-800">SQL</button>
                                 </div>
                             </div>
 
@@ -421,7 +471,7 @@
                             <input type="hidden" id="custom_schema" name="custom_schema" value="" />
 
                             <div>
-                                <label for="custom_schema_name" class="block text-[11px] font-medium text-zinc-300 mb-1">
+                                <label for="custom_schema_name" class="block text-[11px] font-semibold text-stone-700 mb-1">
                                     Schema Name
                                 </label>
                                 <input
@@ -430,14 +480,14 @@
                                     name="custom_schema_name"
                                     maxlength="80"
                                     placeholder="e.g. Pet Boarding"
-                                    class="field text-xs py-2"
+                                    class="field text-xs py-2 bg-white"
                                 />
                             </div>
 
                             <!-- Visual Builder -->
                             <div id="mode-builder" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
                                 <div id="builder-tables" class="space-y-2.5"></div>
-                                <p class="text-[11px] text-zinc-500">
+                                <p class="text-[11px] text-stone-500">
                                     Edit the 4 main tables below (a dummy notes table is added automatically).
                                 </p>
                             </div>
@@ -445,10 +495,10 @@
                             <!-- JSON Paste / Upload -->
                             <div id="mode-json" class="hidden space-y-2">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[11px] text-zinc-400">Matches <code class="text-zinc-300">app/domains_data/*.json</code></span>
-                                    <div class="flex items-center gap-2">
-                                        <button type="button" id="load-json-sample" class="text-[11px] text-emerald-300 hover:text-emerald-200 underline underline-offset-2 cursor-pointer">Load sample</button>
-                                        <label class="text-[11px] text-zinc-300 hover:text-white underline underline-offset-2 cursor-pointer">
+                                    <span class="text-[11px] text-stone-500">Matches <code class="text-stone-700 font-mono-clean">app/domains_data/*.json</code></span>
+                                    <div class="flex items-center gap-2.5">
+                                        <button type="button" id="load-json-sample" class="text-[11px] font-medium text-teal-700 hover:text-teal-900 underline underline-offset-2 cursor-pointer">Load sample</button>
+                                        <label class="text-[11px] font-medium text-stone-600 hover:text-stone-900 underline underline-offset-2 cursor-pointer">
                                             Upload .json
                                             <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" />
                                         </label>
@@ -459,22 +509,22 @@
                                     rows="7"
                                     spellcheck="false"
                                     placeholder='{"display_name": "My Domain", "main_tables": [...], "dummy_table": {...}}'
-                                    class="field font-mono text-[11px] leading-relaxed py-2"
+                                    class="field font-mono-clean text-[11px] leading-relaxed py-2 bg-white"
                                 ></textarea>
                             </div>
 
                             <!-- SQL CREATE TABLE Paste -->
                             <div id="mode-sql" class="hidden space-y-2">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[11px] text-zinc-400">Paste 4+ MySQL <code class="text-zinc-300">CREATE TABLE</code> statements</span>
-                                    <button type="button" id="load-sql-sample" class="text-[11px] text-emerald-300 hover:text-emerald-200 underline underline-offset-2 cursor-pointer">Load sample</button>
+                                    <span class="text-[11px] text-stone-500">Paste 4+ MySQL <code class="text-stone-700 font-mono-clean">CREATE TABLE</code> statements</span>
+                                    <button type="button" id="load-sql-sample" class="text-[11px] font-medium text-teal-700 hover:text-teal-900 underline underline-offset-2 cursor-pointer">Load sample</button>
                                 </div>
                                 <textarea
                                     id="custom-sql-text"
                                     rows="7"
                                     spellcheck="false"
                                     placeholder="CREATE TABLE parents (parent_id INT PRIMARY KEY AUTO_INCREMENT, ...);"
-                                    class="field font-mono text-[11px] leading-relaxed py-2"
+                                    class="field font-mono-clean text-[11px] leading-relaxed py-2 bg-white"
                                 ></textarea>
                             </div>
 
@@ -484,12 +534,12 @@
                                     id="save_schema"
                                     name="save_schema"
                                     value="1"
-                                    class="mt-0.5 h-4 w-4 rounded border-white/20 bg-zinc-900 accent-emerald-500 cursor-pointer"
+                                    class="mt-0.5 h-4 w-4 rounded border-stone-300 bg-white accent-teal-700 cursor-pointer"
                                 />
-                                <span class="text-[11px] text-zinc-300 leading-snug">
+                                <span class="text-[11px] text-stone-700 leading-snug font-medium">
                                     Save your schema to the public repository
-                                    <span class="block text-zinc-500 mt-0.5">
-                                        Triggers GitHub Actions to validate, convert to JSON, and commit it to <code class="text-zinc-400">dev</code>.
+                                    <span class="block text-stone-500 font-normal mt-0.5">
+                                        Triggers GitHub Actions to validate, convert to JSON, and commit it to <code class="text-stone-700 font-mono-clean">dev</code>.
                                     </span>
                                 </span>
                             </label>
@@ -508,10 +558,10 @@
 
                         <!-- Subtle progress bar only while generating -->
                         <div id="progress-wrap" class="hidden pt-1">
-                            <div class="h-1 w-full rounded-full bg-zinc-800 overflow-hidden">
-                                <div id="progress-fill" class="h-full w-1/4 bg-emerald-400 transition-all duration-500"></div>
+                            <div class="h-1.5 w-full rounded-full bg-stone-200 overflow-hidden">
+                                <div id="progress-fill" class="h-full w-1/4 bg-teal-600 rounded-full transition-all duration-500"></div>
                             </div>
-                            <p id="progress-text" class="mt-2 text-center text-xs text-zinc-400">
+                            <p id="progress-text" class="mt-2 text-center text-xs text-stone-500">
                                 Preparing MySQL database...
                             </p>
                         </div>
@@ -519,51 +569,51 @@
                 </div>
             </div>
 
-            <!-- Single Quiet Footer Link to On-Demand Guide -->
-            <div class="mt-5 flex items-center justify-center gap-4 text-xs text-slate-500">
-                <span>50 domains · 18 SQL tasks</span>
+            <!-- Quiet Editorial Footer -->
+            <footer class="mt-6 flex items-center justify-center gap-3 text-xs text-stone-500">
+                <span>MySQL 8.0 · PDF + SVG ZIP</span>
                 <span aria-hidden="true">·</span>
                 <button
                     type="button"
                     id="open-guide"
-                    class="text-zinc-400 hover:text-emerald-400 underline underline-offset-4 transition-colors cursor-pointer"
+                    class="text-stone-700 font-medium hover:text-teal-800 underline underline-offset-4 transition-colors cursor-pointer"
                 >
                     How it works
                 </button>
-            </div>
+            </footer>
         </div>
     </main>
 
-    <!-- On-Demand Guide Modal (keeps main screen uncluttered) -->
+    <!-- On-Demand Guide Modal -->
     <dialog id="guide-modal" aria-labelledby="guide-title">
         <div class="p-6 sm:p-7">
             <div class="flex items-start justify-between gap-4 mb-5">
                 <div>
-                    <h2 id="guide-title" class="text-lg font-semibold text-white">How It Works</h2>
-                    <p class="text-xs text-slate-400 mt-0.5">Quick guide to your generated assignment</p>
+                    <h2 id="guide-title" class="text-lg font-semibold text-stone-900">How It Works</h2>
+                    <p class="text-xs text-stone-500 mt-0.5">Quick guide to your generated assignment</p>
                 </div>
                 <button
                     type="button"
                     id="close-guide"
                     aria-label="Close guide"
-                    class="text-slate-400 hover:text-white w-8 h-8 rounded-lg hover:bg-slate-800 grid place-items-center transition-colors cursor-pointer"
+                    class="text-stone-400 hover:text-stone-800 w-8 h-8 rounded-lg hover:bg-stone-100 grid place-items-center transition-colors cursor-pointer text-lg"
                 >
                     &times;
                 </button>
             </div>
 
-            <div class="space-y-5 text-sm text-slate-300 leading-relaxed">
+            <div class="space-y-5 text-sm text-stone-600 leading-relaxed">
                 <ol class="space-y-2.5 text-[13px]">
-                    <li><strong class="text-white">1. Seed-only randomization:</strong> Only your seed picks 1 of 50 database domains and all sample records—name, roll number, and class never affect the output.</li>
-                    <li><strong class="text-white">2. Live MySQL run:</strong> Creates a fresh database and runs all 18 SQL tasks (DDL, DML, joins, aggregates, subqueries, views).</li>
-                    <li><strong class="text-white">3. ZIP download:</strong> Packages both files neatly for submission.</li>
+                    <li><strong class="text-stone-900">1. Seed-only randomization:</strong> Only your seed picks 1 of {{ domains|length }} database domains and all sample records—name, roll number, and class never affect the output.</li>
+                    <li><strong class="text-stone-900">2. Optional custom schema:</strong> Choose <em>Custom schema…</em> to build, paste JSON, or paste SQL <code class="font-mono-clean text-stone-800">CREATE TABLE</code> statements.</li>
+                    <li><strong class="text-stone-900">3. Live MySQL run &amp; ZIP:</strong> Executes all 18 SQL tasks and packages both files neatly for submission.</li>
                 </ol>
 
-                <pre class="bg-zinc-950/80 border border-zinc-800 rounded-lg p-3 text-xs text-emerald-200 overflow-x-auto"><code>&lt;roll&gt;_lab_assignment.zip
+                <pre class="bg-[#f6f5f1] border border-stone-200 rounded-xl p-3.5 text-xs font-mono-clean text-teal-900 overflow-x-auto"><code>&lt;roll&gt;_lab_assignment.zip
 ├── &lt;roll&gt;_mysql_lab.pdf   # Terminal-style MySQL session
 └── &lt;roll&gt;_er_diagram.svg  # ER diagram (4 main tables)</code></pre>
 
-                <p class="text-xs text-slate-400">
+                <p class="text-xs text-stone-500">
                     Generation usually takes 2–6 seconds. Keep the same seed if you want to replicate these exact results next time.
                 </p>
             </div>
@@ -572,7 +622,7 @@
                 <button
                     type="button"
                     id="done-guide"
-                    class="text-xs font-medium px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition-colors cursor-pointer"
+                    class="text-xs font-semibold px-4 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-white transition-colors cursor-pointer"
                 >
                     Got it
                 </button>
@@ -597,14 +647,14 @@
                 syncMotion();
             });
 
-            // --- Subtle 3D Card Tilt ---
+            // --- Subtle Card Depth & Glare ---
             const card = document.getElementById("tilt-card");
             card.addEventListener("pointermove", (e) => {
                 if (paused || e.pointerType !== "mouse") return;
                 const r = card.getBoundingClientRect();
                 const x = (e.clientX - r.left) / r.width;
                 const y = (e.clientY - r.top) / r.height;
-                card.style.transform = `rotateX(${((0.5 - y) * 6).toFixed(2)}deg) rotateY(${((x - 0.5) * 6).toFixed(2)}deg)`;
+                card.style.transform = `rotateX(${((0.5 - y) * 3.5).toFixed(2)}deg) rotateY(${((x - 0.5) * 3.5).toFixed(2)}deg)`;
                 card.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
                 card.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
             });
@@ -672,7 +722,7 @@
                 }
             };
 
-            form.querySelectorAll(":scope > div > input, #seed").forEach((el) => syncField(el));
+            form.querySelectorAll("input[required]").forEach((el) => syncField(el));
             form.addEventListener("blur", (e) => {
                 if (e.target.dataset?.error) syncField(e.target, !supportsUserInvalid, true);
             }, true);
@@ -788,14 +838,14 @@ CREATE TABLE stays (
                 builderContainer.innerHTML = "";
                 builderState.forEach((tbl, ti) => {
                     const box = document.createElement("div");
-                    box.className = "rounded-lg border border-white/10 bg-zinc-900/70 p-2.5 space-y-1.5";
+                    box.className = "rounded-lg border border-stone-200 bg-white p-2.5 space-y-1.5";
                     const header = document.createElement("div");
                     header.className = "flex items-center gap-2";
-                    header.innerHTML = `<span class="text-[10px] font-mono text-zinc-500">T${ti + 1}</span>`;
+                    header.innerHTML = `<span class="text-[10px] font-mono-clean text-stone-400">T${ti + 1}</span>`;
                     const nameIn = document.createElement("input");
                     nameIn.type = "text";
                     nameIn.value = tbl.name;
-                    nameIn.className = "flex-1 rounded bg-zinc-950/80 border border-white/10 px-2 py-1 text-[11px] font-mono text-zinc-100";
+                    nameIn.className = "flex-1 rounded-md bg-stone-50 border border-stone-200 px-2 py-1 text-[11px] font-mono-clean text-stone-900 focus:outline-none focus:border-teal-600";
                     nameIn.addEventListener("input", () => {
                         const oldName = tbl.name;
                         tbl.name = nameIn.value.trim();
@@ -809,7 +859,7 @@ CREATE TABLE stays (
                     const addColBtn = document.createElement("button");
                     addColBtn.type = "button";
                     addColBtn.textContent = "+ col";
-                    addColBtn.className = "text-[10px] text-emerald-300 hover:text-emerald-200 cursor-pointer";
+                    addColBtn.className = "text-[10px] font-semibold text-teal-700 hover:text-teal-900 cursor-pointer";
                     addColBtn.addEventListener("click", () => {
                         tbl.columns.push({ name: "new_col", type: "VARCHAR(80)", primary_key: false, auto_increment: false, not_null: false, unique: false, default: null });
                         renderBuilder();
@@ -823,20 +873,20 @@ CREATE TABLE stays (
                         const cn = document.createElement("input");
                         cn.type = "text";
                         cn.value = col.name;
-                        cn.className = "rounded bg-zinc-950/60 border border-white/8 px-1.5 py-0.5 text-[10px] font-mono text-zinc-200";
+                        cn.className = "rounded bg-stone-50 border border-stone-200 px-1.5 py-0.5 text-[10px] font-mono-clean text-stone-800 focus:outline-none focus:border-teal-600";
                         cn.addEventListener("input", () => { col.name = cn.value.trim(); });
 
                         const ct = document.createElement("input");
                         ct.type = "text";
                         ct.value = col.type;
-                        ct.className = "rounded bg-zinc-950/60 border border-white/8 px-1.5 py-0.5 text-[10px] font-mono text-zinc-300";
+                        ct.className = "rounded bg-stone-50 border border-stone-200 px-1.5 py-0.5 text-[10px] font-mono-clean text-stone-600 focus:outline-none focus:border-teal-600";
                         ct.addEventListener("input", () => { col.type = ct.value.trim().toUpperCase(); });
 
                         const flags = document.createElement("div");
-                        flags.className = "flex items-center gap-1 text-[9px] font-mono";
-                        const pkTag = col.primary_key ? `<span class="px-1 rounded bg-emerald-500/20 text-emerald-300">PK</span>` : "";
+                        flags.className = "flex items-center gap-1 text-[9px] font-mono-clean";
+                        const pkTag = col.primary_key ? `<span class="px-1 rounded bg-emerald-50 border border-emerald-200 text-teal-800 font-semibold">PK</span>` : "";
                         const rmBtn = !col.primary_key && tbl.columns.length > 1
-                            ? `<button type="button" class="text-zinc-500 hover:text-rose-300 cursor-pointer px-0.5" title="Remove column">&times;</button>`
+                            ? `<button type="button" class="text-stone-400 hover:text-rose-600 cursor-pointer px-0.5" title="Remove column">&times;</button>`
                             : "";
                         flags.innerHTML = pkTag + rmBtn;
                         const btnEl = flags.querySelector("button");
@@ -852,7 +902,7 @@ CREATE TABLE stays (
 
                     if (tbl.foreign_keys.length) {
                         const fkNote = document.createElement("p");
-                        fkNote.className = "text-[10px] text-zinc-500 font-mono truncate";
+                        fkNote.className = "text-[10px] text-stone-500 font-mono-clean truncate";
                         fkNote.textContent = "FK: " + tbl.foreign_keys.map((f) => `${f.column} → ${f.references_table}.${f.references_column}`).join(", ");
                         box.appendChild(fkNote);
                     }
@@ -868,9 +918,9 @@ CREATE TABLE stays (
                 });
                 tabButtons.forEach((b) => {
                     const active = b.dataset.mode === mode;
-                    b.classList.toggle("bg-emerald-500/20", active);
-                    b.classList.toggle("text-emerald-200", active);
-                    b.classList.toggle("text-zinc-400", !active);
+                    b.classList.toggle("bg-emerald-50", active);
+                    b.classList.toggle("text-teal-800", active);
+                    b.classList.toggle("text-stone-500", !active);
                 });
             };
             tabButtons.forEach((b) => b.addEventListener("click", () => setSchemaMode(b.dataset.mode)));
