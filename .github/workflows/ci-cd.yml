@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: ["dev", "main"]
 
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   lint-and-build:
     name: Syntax Check & Imports
@@ -143,3 +147,60 @@ jobs:
           tags: dbms-assignment-3-generator:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  promote-to-main:
+    name: Promote Production Files (dev -> main)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    needs: [lint-and-build, integration-test, docker-build]
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.PROMOTE_TOKEN || github.token }}
+
+      - name: Promote production-only files from dev to main
+        run: |
+          set -euo pipefail
+
+          DEV_SHA=$(git rev-parse --short origin/dev)
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git fetch origin main dev
+          git checkout -B main origin/main
+
+          # Replace tracked tree with origin/dev so additions, edits, and deletions stay synced
+          git rm -rf --quiet .
+          git checkout origin/dev -- .
+
+          # Strip dev-only / internal files so main stays production-clean
+          DEV_ONLY_PATHS=(
+            "PROGRESS.md"
+            "DECISIONS.md"
+            "USER_FLOWS.md"
+            "SPEC.md"
+            ".cursor"
+            "tests"
+            "scripts/test-and-merge.ps1"
+            "scripts/push-dev.ps1"
+          )
+          for path in "${DEV_ONLY_PATHS[@]}"; do
+            git rm -rf --ignore-unmatch --quiet "$path"
+          done
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No production changes to promote from dev ($DEV_SHA)."
+            exit 0
+          fi
+
+          git commit -m "chore(release): promote dev (${DEV_SHA}) to main"
+          git push origin main
+          echo "Promoted production files from dev (${DEV_SHA}) to main."

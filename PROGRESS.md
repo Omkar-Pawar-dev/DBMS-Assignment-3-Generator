@@ -7,7 +7,8 @@
 | 0 | Baseline README revision | `main` | `bbde8a2` | Existing baseline | Pushed to `origin/main` |
 | 1 | `.gitignore`, Railway config (`railway.toml`), dynamic `${PORT:-8000}` in `Dockerfile`, optional TLS in `app/sql_executor.py` | `main` | `8be8ac3` | `py_compile` passed | Pushed to `origin/main`; deployed on Railway (web live; needs MySQL env vars on Railway) |
 | 2 | GitHub Actions CI/CD workflow (`.github/workflows/ci-cd.yml`) for `dev` and `main` | `feat/cicd-pipeline` -> `dev` | `f237be1` (merge `26d864c`) | YAML valid; `compileall -q app` passed (`0`) | Local on `dev` (awaiting explicit push approval) |
-| 3 | Add `dev`-only handover logs (`PROGRESS.md`, `DECISIONS.md`, `USER_FLOWS.md`) | `docs/handover-logs` -> `dev` | *pending commit* | Markdown review | Local-only on `dev` (excluded from public `main`) |
+| 3 | Add `dev`-only handover logs (`PROGRESS.md`, `DECISIONS.md`, `USER_FLOWS.md`) | `docs/handover-logs` -> `dev` | `6266954` (merge `4e0b2fc`) | Markdown audit | Local-only on `dev` (excluded from public `main`) |
+| 4 | Auto-promote production-only files from `origin/dev` to `main` after CI passes | `feat/auto-promote-dev-to-main` -> `dev` | *pending commit* | YAML valid; `compileall -q app` passed | Local on `dev` (awaiting explicit push approval) |
 
 ## Standing Policies
 
@@ -37,12 +38,20 @@
 - **Verified:** `yaml.safe_load` returned `YAML_VALID`; `python -m compileall -q app` exited `0`.
 - **Status:** Merged `--no-ff` into local `dev`. Not yet pushed to `origin`.
 
-### Step 3 — Handover Logs on `dev`
+### Step 3 — Handover Logs on `dev` (`6266954`, merged as `4e0b2fc`)
 - Created `PROGRESS.md`, `DECISIONS.md`, and `USER_FLOWS.md` on `docs/handover-logs` and merged `--no-ff` into `dev`.
 - Audited git history against `main` (`8be8ac3`, `bbde8a2`).
+
+### Step 4 — Auto-Promote Production Files (`dev` -> `main`)
+- Added `promote-to-main` job to `.github/workflows/ci-cd.yml` (plus `concurrency` group).
+- Runs only on `push` to `dev` after `lint-and-build`, `integration-test`, and `docker-build` all pass.
+- Syncs the tracked tree from `origin/dev` onto `main`, removes dev-only paths (`PROGRESS.md`, `DECISIONS.md`, `USER_FLOWS.md`, `SPEC.md`, `.cursor`, `tests`, `scripts/test-and-merge.ps1`, `scripts/push-dev.ps1`), commits only if production files changed, and pushes `origin/main`.
+- Uses `secrets.PROMOTE_TOKEN || github.token` so it works immediately without extra secrets and upgrades cleanly if a PAT is added to trigger a separate Actions run on `main`.
+- Local offline helper `scripts/test-and-merge.ps1` stays excluded via `.git/info/exclude`.
 
 ## Future Evolution Agenda
 
 - `[ACTIVE]` **Railway MySQL wiring:** Add `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD` variable references from the Railway MySQL service to the web service, and confirm `POST /generate` succeeds on the live URL (currently returns `Pipeline error: 2003 (HY000): Can't connect to MySQL server on 'localhost:3306' (111)` until those variables are set).
-- `[ACTIVE]` **Enable Railway "Wait for CI":** In Railway web service Settings -> Deploy, enable **Wait for CI** so `main` deploys only after GitHub Actions passes.
-- `[ACTIVE]` **Promote `.github/workflows/ci-cd.yml` to `main`:** After `dev` CI passes, promote only the workflow file (without `PROGRESS.md`, `DECISIONS.md`, `USER_FLOWS.md`) to `main` via cherry-pick or PR.
+- `[ACTIVE]` **Set GitHub Actions permissions:** Ensure **Settings → Actions → General → Workflow permissions** is set to **Read and write permissions** so `promote-to-main` can push to `main`.
+- `[ACTIVE]` **Railway CD trigger:** Because pushes made by `github.token` do not re-trigger GitHub Actions on `main`, either keep **Wait for CI** OFF on Railway (since `dev` CI already gates every push to `main`) or add a `PROMOTE_TOKEN` fine-grained PAT secret if you also want a second CI run on `main`.
+- `[ACTIVE]` **First `dev` push:** Run `.\scripts\test-and-merge.ps1` or approve pushing `dev` to `origin/dev` to trigger the full pipeline (`dev` CI -> promote to `main` -> Railway CD).
