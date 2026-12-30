@@ -386,6 +386,22 @@
                             </p>
                         </div>
 
+                        <div>
+                            <label for="domain_key" class="block text-xs font-medium text-slate-300 mb-1.5">
+                                Domain <span class="text-zinc-500 font-normal">(optional)</span>
+                            </label>
+                            <select
+                                id="domain_key"
+                                name="domain_key"
+                                class="field cursor-pointer"
+                            >
+                                <option value="">Random (from seed)</option>
+                                {% for key, name in domains %}
+                                <option value="{{ key }}">{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
                         <div class="pt-2">
                             <button
                                 type="submit"
