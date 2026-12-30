@@ -957,30 +957,73 @@ CREATE TABLE stays (
             const pFill = document.getElementById("progress-fill");
             const pText = document.getElementById("progress-text");
 
+            const makeTicketId = () => {
+                if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+                const bytes = new Uint8Array(8);
+                crypto.getRandomValues(bytes);
+                return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+            };
+
             const steps = [
                 ["25%", "Preparing MySQL database..."],
                 ["55%", "Executing 18 SQL tasks..."],
                 ["82%", "Rendering PDF & ER diagram..."],
             ];
             let timer;
+            let queuePoller;
 
-            const setLoading = (loading) => {
+            const startProgressSteps = () => {
+                if (timer) return;
+                let i = 0;
+                pFill.style.width = steps[0][0];
+                pText.textContent = steps[0][1];
+                timer = setInterval(() => {
+                    i = Math.min(i + 1, steps.length - 1);
+                    pFill.style.width = steps[i][0];
+                    pText.textContent = steps[i][1];
+                }, 1200);
+            };
+
+            const stopTimers = () => {
+                clearInterval(timer);
+                timer = null;
+                clearInterval(queuePoller);
+                queuePoller = null;
+            };
+
+            const setLoading = (loading, ticketId = "") => {
                 btn.disabled = loading;
                 spinner.classList.toggle("hidden", !loading);
                 btnText.textContent = loading ? "Generating..." : "Generate Assignment";
                 pWrap.classList.toggle("hidden", !loading);
-                if (loading) {
-                    let i = 0;
-                    pFill.style.width = steps[0][0];
-                    pText.textContent = steps[0][1];
-                    timer = setInterval(() => {
-                        i = Math.min(i + 1, steps.length - 1);
-                        pFill.style.width = steps[i][0];
-                        pText.textContent = steps[i][1];
-                    }, 1200);
-                } else {
-                    clearInterval(timer);
-                }
+                stopTimers();
+                if (!loading) return;
+
+                pFill.style.width = "12%";
+                pText.textContent = "Checking server queue...";
+
+                const pollQueue = async () => {
+                    try {
+                        const qRes = await fetch(`/queue/status?ticket_id=${encodeURIComponent(ticketId)}`, { cache: "no-store" });
+                        if (!qRes.ok) return;
+                        const q = await qRes.json();
+                        if (q.status === "queued" && q.position > 0) {
+                            clearInterval(timer);
+                            timer = null;
+                            pFill.style.width = "12%";
+                            btnText.textContent = `In queue (#${q.position})`;
+                            const eta = q.estimated_wait_seconds > 0 ? ` — about ~${q.estimated_wait_seconds}s wait` : "";
+                            pText.textContent = `You're #${q.position} in queue${eta}. Keeping RAM & CPU light for everyone.`;
+                        } else if (q.status === "running" || (q.status === "idle" && q.active === 0)) {
+                            btnText.textContent = "Generating...";
+                            startProgressSteps();
+                        }
+                    } catch {
+                        startProgressSteps();
+                    }
+                };
+                pollQueue();
+                queuePoller = setInterval(pollQueue, 1200);
             };
 
             form.addEventListener("submit", async (e) => {
@@ -1021,9 +1064,13 @@ CREATE TABLE stays (
                     hiddenSchemaInput.value = "";
                 }
 
-                setLoading(true);
+                const ticketId = makeTicketId();
+                const body = new FormData(form);
+                body.set("client_ticket_id", ticketId);
+
+                setLoading(true, ticketId);
                 try {
-                    const res = await fetch("/generate", { method: "POST", body: new FormData(form) });
+                    const res = await fetch("/generate", { method: "POST", body });
                     const ct = res.headers.get("Content-Type") || "";
                     if (!res.ok || !ct.includes("application/zip")) {
                         const doc = new DOMParser().parseFromString(await res.text(), "text/html");
@@ -1032,6 +1079,7 @@ CREATE TABLE stays (
                     const match = (res.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/);
                     const filename = match ? match[1] : "lab_assignment.zip";
                     const usedSeed = res.headers.get("X-Generation-Seed") || seedInput.value;
+                    const waitedSec = parseFloat(res.headers.get("X-Queue-Wait-Seconds") || "0");
                     const saveStatus = res.headers.get("X-Schema-Save-Status") || "";
                     const url = URL.createObjectURL(await res.blob());
                     const a = document.createElement("a");
@@ -1044,6 +1092,9 @@ CREATE TABLE stays (
 
                     pFill.style.width = "100%";
                     let msg = `Downloaded ${filename} (seed: ${usedSeed})`;
+                    if (waitedSec >= 1) {
+                        msg += ` · waited ${waitedSec.toFixed(0)}s in queue`;
+                    }
                     if (saveStatus === "dispatched") {
                         msg += " — Schema submitted to GitHub Actions for saving to dev.";
                     } else if (saveStatus === "already_exists") {
