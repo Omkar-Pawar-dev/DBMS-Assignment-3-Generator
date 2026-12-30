@@ -57,7 +57,7 @@
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
                         </div>
-                        <h2 class="receipt-title">Assignment downloaded</h2>
+                        <h2 id="receipt-title" class="receipt-title">Assignment downloaded</h2>
                         <p id="receipt-subtitle" class="receipt-sub">Your ZIP archive is ready to submit.</p>
 
                         <div class="receipt-meta">
@@ -84,6 +84,7 @@
                         </div>
 
                         <div class="receipt-actions">
+                            <button type="button" id="receipt-preview-btn" class="btn-secondary hidden">Preview PDF</button>
                             <button type="button" id="receipt-dl-pdf" class="btn-secondary hidden">Download PDF</button>
                             <button type="button" id="receipt-dl-svg" class="btn-secondary hidden">Download ER SVG</button>
                             <button type="button" id="receipt-dl-zip" class="btn-secondary hidden">Download ZIP</button>
@@ -229,10 +230,13 @@
                             </div>
                         </div>
 
-                        <div style="padding-top: 0.25rem;">
+                        <div style="padding-top: 0.25rem; display: grid; grid-template-columns: 1fr auto; gap: 0.55rem;">
                             <button type="submit" id="submit-btn" class="btn-primary">
                                 <span id="btn-spinner" class="spinner hidden" aria-hidden="true"></span>
                                 <span id="btn-text">Generate Assignment</span>
+                            </button>
+                            <button type="button" id="preview-btn" class="btn-secondary" style="padding: 0 1.05rem; font-size: 0.84rem;" title="Preview PDF & ER diagram before downloading">
+                                Preview
                             </button>
                         </div>
 
@@ -468,6 +472,52 @@
 
         <div class="modal-footer" style="justify-content:flex-end;">
             <button type="button" id="done-privacy" class="btn-primary btn-inline">Close</button>
+        </div>
+    </dialog>
+
+    <!-- Live PDF & ER Diagram Preview Modal -->
+    <dialog id="preview-modal" class="modal modal-wide" aria-labelledby="preview-modal-title">
+        <div class="modal-header">
+            <div>
+                <h2 id="preview-modal-title" class="modal-title">Assignment Preview</h2>
+                <p id="preview-modal-sub" class="modal-sub">Inspect your generated PDF and ER diagram before downloading.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.65rem;">
+                <div class="tabs" role="tablist" aria-label="Preview file">
+                    <button type="button" role="tab" aria-selected="true" data-preview="pdf" class="tab-btn preview-tab">PDF</button>
+                    <button type="button" role="tab" aria-selected="false" data-preview="svg" class="tab-btn preview-tab">ER Diagram</button>
+                </div>
+                <button type="button" id="close-preview-modal" class="icon-close" aria-label="Close preview">&times;</button>
+            </div>
+        </div>
+
+        <div class="modal-body" style="padding:0.9rem;max-height:70vh;background:var(--bg-soft);">
+            <div id="preview-pdf-pane">
+                <iframe
+                    id="preview-pdf-frame"
+                    title="Generated MySQL Lab PDF preview"
+                    style="width:100%;height:62vh;border:1px solid var(--card-border);border-radius:0.75rem;background:#ffffff;"
+                ></iframe>
+                <p class="hint" style="text-align:center;margin-top:0.45rem;">
+                    On mobile browsers that don't embed PDFs inline, click <strong>Download PDF</strong> below to open it.
+                </p>
+            </div>
+            <div id="preview-svg-pane" class="hidden" style="background:#ffffff;border:1px solid var(--card-border);border-radius:0.75rem;padding:0.75rem;text-align:center;overflow:auto;max-height:62vh;">
+                <img
+                    id="preview-svg-img"
+                    alt="Generated ER diagram preview"
+                    style="max-width:100%;height:auto;display:inline-block;"
+                />
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" id="modal-dl-pdf" class="btn-secondary">Download PDF</button>
+                <button type="button" id="modal-dl-svg" class="btn-secondary">Download ER SVG</button>
+                <button type="button" id="modal-dl-zip" class="btn-primary btn-inline">Download ZIP</button>
+            </div>
+            <button type="button" id="done-preview-modal" class="btn-secondary">Close</button>
         </div>
     </dialog>
 
@@ -1098,6 +1148,7 @@ CREATE TABLE stays (
             const setLoading = (loading, ticketId = "") => {
                 isGenerating = loading;
                 btn.disabled = loading;
+                previewBtn.disabled = loading;
                 spinner.classList.toggle("hidden", !loading);
                 btnText.textContent = loading ? "Generating..." : "Generate Assignment";
                 pWrap.classList.toggle("hidden", !loading);
@@ -1203,6 +1254,60 @@ CREATE TABLE stays (
                 return files;
             };
 
+            const previewBtn = document.getElementById("preview-btn");
+            const previewModal = document.getElementById("preview-modal");
+            const previewSub = document.getElementById("preview-modal-sub");
+            const previewPdfPane = document.getElementById("preview-pdf-pane");
+            const previewSvgPane = document.getElementById("preview-svg-pane");
+            const previewPdfFrame = document.getElementById("preview-pdf-frame");
+            const previewSvgImg = document.getElementById("preview-svg-img");
+            const previewTabs = document.querySelectorAll(".preview-tab");
+
+            let previewUrls = { pdf: "", svg: "" };
+            const revokePreviewUrls = () => {
+                if (previewUrls.pdf) { URL.revokeObjectURL(previewUrls.pdf); previewUrls.pdf = ""; }
+                if (previewUrls.svg) { URL.revokeObjectURL(previewUrls.svg); previewUrls.svg = ""; }
+                previewPdfFrame.removeAttribute("src");
+                previewSvgImg.removeAttribute("src");
+            };
+
+            const setPreviewTab = (tab) => {
+                const isPdf = tab === "pdf";
+                previewPdfPane.classList.toggle("hidden", !isPdf);
+                previewSvgPane.classList.toggle("hidden", isPdf);
+                previewTabs.forEach((b) => b.setAttribute("aria-selected", b.dataset.preview === tab ? "true" : "false"));
+            };
+            previewTabs.forEach((b) => b.addEventListener("click", () => setPreviewTab(b.dataset.preview)));
+
+            const openPreviewModal = () => {
+                if (!lastDownloads.pdf && !lastDownloads.svg) return;
+                if (!previewUrls.pdf && lastDownloads.pdf) {
+                    previewUrls.pdf = URL.createObjectURL(lastDownloads.pdf.blob);
+                    previewPdfFrame.src = previewUrls.pdf;
+                }
+                if (!previewUrls.svg && lastDownloads.svg) {
+                    previewUrls.svg = URL.createObjectURL(lastDownloads.svg.blob);
+                    previewSvgImg.src = previewUrls.svg;
+                }
+                previewSub.textContent = lastSeed
+                    ? `Seed: ${lastSeed} · Inspect before downloading`
+                    : "Inspect your generated PDF and ER diagram before downloading.";
+                setPreviewTab(lastDownloads.pdf ? "pdf" : "svg");
+                document.getElementById("modal-dl-pdf").classList.toggle("hidden", !lastDownloads.pdf);
+                document.getElementById("modal-dl-svg").classList.toggle("hidden", !lastDownloads.svg);
+                previewModal.showModal();
+            };
+
+            document.getElementById("close-preview-modal").addEventListener("click", () => previewModal.close());
+            document.getElementById("done-preview-modal").addEventListener("click", () => previewModal.close());
+            previewModal.addEventListener("click", (e) => { if (e.target === previewModal) previewModal.close(); });
+            document.getElementById("modal-dl-pdf").addEventListener("click", () => lastDownloads.pdf && triggerBlobDownload(lastDownloads.pdf.blob, lastDownloads.pdf.name));
+            document.getElementById("modal-dl-svg").addEventListener("click", () => lastDownloads.svg && triggerBlobDownload(lastDownloads.svg.blob, lastDownloads.svg.name));
+            document.getElementById("modal-dl-zip").addEventListener("click", () => lastDownloads.zip && triggerBlobDownload(lastDownloads.zip.blob, lastDownloads.zip.name));
+
+            const receiptPreviewBtn = document.getElementById("receipt-preview-btn");
+            receiptPreviewBtn.addEventListener("click", openPreviewModal);
+
             const dlPdfBtn = document.getElementById("receipt-dl-pdf");
             const dlSvgBtn = document.getElementById("receipt-dl-svg");
             const dlZipBtn = document.getElementById("receipt-dl-zip");
@@ -1214,6 +1319,7 @@ CREATE TABLE stays (
                 copyText(lastSeed || seedInput.value.trim(), e.currentTarget);
             });
             document.getElementById("generate-another").addEventListener("click", () => {
+                revokePreviewUrls();
                 lastDownloads = { zip: null, pdf: null, svg: null };
                 receiptPanel.classList.add("hidden");
                 form.classList.remove("hidden");
@@ -1222,8 +1328,7 @@ CREATE TABLE stays (
                 refreshIdleStatus();
             });
 
-            form.addEventListener("submit", async (e) => {
-                e.preventDefault();
+            const runSubmission = async (previewOnly) => {
                 errBox.classList.add("hidden");
 
                 let firstBad = null;
@@ -1252,6 +1357,7 @@ CREATE TABLE stays (
                 const body = new FormData(form);
                 body.set("client_ticket_id", ticketId);
 
+                revokePreviewUrls();
                 setLoading(true, ticketId);
                 try {
                     const res = await fetch("/generate", { method: "POST", body });
@@ -1282,16 +1388,21 @@ CREATE TABLE stays (
                         svg: svgEntry,
                     };
 
-                    const wantSeparate = document.getElementById("download_format").value === "separate";
                     let displayFileLabel = filename;
-                    if (wantSeparate && pdfEntry && svgEntry) {
-                        triggerBlobDownload(pdfEntry.blob, pdfEntry.name);
-                        setTimeout(() => triggerBlobDownload(svgEntry.blob, svgEntry.name), 250);
-                        displayFileLabel = `${pdfEntry.name} + ${svgEntry.name}`;
-                    } else {
-                        triggerBlobDownload(zipBlob, filename);
+                    if (!previewOnly) {
+                        const wantSeparate = document.getElementById("download_format").value === "separate";
+                        if (wantSeparate && pdfEntry && svgEntry) {
+                            triggerBlobDownload(pdfEntry.blob, pdfEntry.name);
+                            setTimeout(() => triggerBlobDownload(svgEntry.blob, svgEntry.name), 250);
+                            displayFileLabel = `${pdfEntry.name} + ${svgEntry.name}`;
+                        } else {
+                            triggerBlobDownload(zipBlob, filename);
+                        }
+                    } else if (pdfEntry || svgEntry) {
+                        displayFileLabel = "Preview ready (not downloaded yet)";
                     }
 
+                    receiptPreviewBtn.classList.toggle("hidden", !pdfEntry && !svgEntry);
                     dlPdfBtn.classList.toggle("hidden", !pdfEntry);
                     dlSvgBtn.classList.toggle("hidden", !svgEntry);
                     dlZipBtn.classList.remove("hidden");
@@ -1299,6 +1410,10 @@ CREATE TABLE stays (
                     pFill.style.width = "100%";
                     lastSeed = usedSeed;
 
+                    document.getElementById("receipt-title").textContent = previewOnly ? "Preview ready" : "Assignment downloaded";
+                    document.getElementById("receipt-subtitle").textContent = previewOnly
+                        ? "Close the preview anytime to download PDF, ER SVG, or ZIP."
+                        : "Your ZIP archive is ready to submit.";
                     document.getElementById("receipt-file").textContent = displayFileLabel;
                     document.getElementById("receipt-domain").textContent = usedDomain.replace(/_/g, " ");
                     document.getElementById("receipt-seed").textContent = usedSeed;
@@ -1326,6 +1441,10 @@ CREATE TABLE stays (
 
                     form.classList.add("hidden");
                     receiptPanel.classList.remove("hidden");
+
+                    if (previewOnly && (pdfEntry || svgEntry)) {
+                        openPreviewModal();
+                    }
                 } catch (err) {
                     errBox.textContent = err.message || "Unexpected error while generating assignment.";
                     errBox.classList.remove("hidden");
@@ -1333,6 +1452,12 @@ CREATE TABLE stays (
                     setLoading(false);
                     refreshIdleStatus();
                 }
+            };
+
+            previewBtn.addEventListener("click", () => runSubmission(true));
+            form.addEventListener("submit", (e) => {
+                e.preventDefault();
+                runSubmission(false);
             });
         })();
     </script>
