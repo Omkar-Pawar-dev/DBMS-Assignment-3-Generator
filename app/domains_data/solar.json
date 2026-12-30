@@ -1,0 +1,232 @@
+{
+  "display_name": "Solar Energy Grid",
+  "main_tables": [
+    {
+      "name": "solar_plants",
+      "columns": [
+        {
+          "name": "plant_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "plant_name",
+          "type": "VARCHAR(120)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "city",
+          "type": "VARCHAR(80)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "capacity_mw",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "inverters",
+      "columns": [
+        {
+          "name": "inverter_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "plant_id",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "model_code",
+          "type": "VARCHAR(40)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "output_kw",
+          "type": "DECIMAL(8,2)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": [
+        {
+          "column": "plant_id",
+          "references_table": "solar_plants",
+          "references_column": "plant_id"
+        }
+      ]
+    },
+    {
+      "name": "grid_buyers",
+      "columns": [
+        {
+          "name": "buyer_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "buyer_name",
+          "type": "VARCHAR(100)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(120)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": true,
+          "default": null
+        },
+        {
+          "name": "city",
+          "type": "VARCHAR(80)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "energy_sales",
+      "columns": [
+        {
+          "name": "sale_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "inverter_id",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "buyer_id",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "sale_date",
+          "type": "DATE",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "revenue",
+          "type": "DECIMAL(10,2)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": [
+        {
+          "column": "inverter_id",
+          "references_table": "inverters",
+          "references_column": "inverter_id"
+        },
+        {
+          "column": "buyer_id",
+          "references_table": "grid_buyers",
+          "references_column": "buyer_id"
+        }
+      ]
+    }
+  ],
+  "dummy_table": {
+    "name": "grid_notes",
+    "columns": [
+      {
+        "name": "note_id",
+        "type": "INT",
+        "primary_key": false,
+        "auto_increment": false,
+        "not_null": false,
+        "unique": false,
+        "default": null
+      },
+      {
+        "name": "note_text",
+        "type": "VARCHAR(200)",
+        "primary_key": false,
+        "auto_increment": false,
+        "not_null": false,
+        "unique": false,
+        "default": null
+      },
+      {
+        "name": "noted_on",
+        "type": "DATE",
+        "primary_key": false,
+        "auto_increment": false,
+        "not_null": false,
+        "unique": false,
+        "default": null
+      }
+    ],
+    "foreign_keys": []
+  }
+}

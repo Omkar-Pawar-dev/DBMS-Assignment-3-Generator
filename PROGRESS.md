@@ -14,7 +14,8 @@
 | 7 | Upgrade UI/UX with 3D animations, transitions, interactive guide, and accessible form validation | `feat/ui-ux-3d-guide` -> `dev` | `f256970` (merge `90e12b5`) | `NO_FALLBACK_LEAK`; `node --check` passed | Local on `dev` (superseded by Step 8) |
 | 8 | Declutter UI to minimal centered 3D card + on-demand `<dialog>` guide + refined charcoal/emerald palette | `fix/minimal-3d-ui` -> `dev` | `480dc36` (merge `a618254`) | `NO_FALLBACK_LEAK`; `node --check` passed | Pushed to `origin/dev` (promoted to `main` as `fea368e`) |
 | 9 | Expand domains 30 -> 50 and switch randomization strictly to customizable SHA-256 `seed` + Randomize button | `feat/custom-seed-and-50-domains` -> `dev` | `5de2b83` (merge `8c23c26`) | `compileall`, 50-domain schema check, `node --check` | Local on `dev` (awaiting push) |
-| 10 | Add optional specific Domain selector alongside seed randomization | `feat/optional-domain-selector` -> `dev` | *pending commit* | `compileall`, `app.main:app` import, `node --check` | Local on `dev` (awaiting explicit push approval) |
+| 10 | Add optional specific Domain selector alongside seed randomization | `feat/optional-domain-selector` -> `dev` | `1744116` (merge `82c2d70`) | `compileall`, `app.main:app` import, `node --check` | Pushed to `origin/dev` |
+| 11 | Split 50 domains into auto-discovered `app/domains_data/*.json` + built-in validator (`python -m app.domains`) wired into CI | `refactor/domain-json-registry` -> `dev` | *pending commit* | `compileall`, `python -m app.domains` (50/50 valid), YAML valid, fallback scan | Local on `dev` (awaiting push approval) |
 
 ## Standing Policies
 
@@ -22,6 +23,7 @@
 - **Push safety:** Never push to `origin` without explicit user permission. Push one step at a time so any CI/CD failure maps to one step.
 - **Public `main` cleanliness:** Keep `PROGRESS.md`, `DECISIONS.md`, and `USER_FLOWS.md` local on `dev` only (do not merge them into public `main`).
 - **Deployment:** Railway native GitHub integration + **Wait for CI** toggle (no `RAILWAY_TOKEN` secret required).
+- **Log updates:** Update `PROGRESS.md`, `DECISIONS.md`, and `USER_FLOWS.md` proactively without asking first (while keeping them `dev`-only).
 - **Environment:** Windows PowerShell 5.1 commands (no `&&`/`||` chaining or assumed POSIX flags).
 
 ## Detailed Step Logs
@@ -85,11 +87,18 @@
 - Updated `run_pipeline` (`app/pipeline.py`) and `POST /generate` (`app/main.py`) so domain selection, mock data, and `connection_id` depend **strictly** on `seed` (name, roll number, and class never affect generation). Returns `X-Generation-Seed` response header.
 - Updated `app/templates/index.html` with a **Seed** field defaulting to a fresh random seed (`crypto.getRandomValues`) on every page load, a **Randomize** button, the note *"Keep this seed if you want to replicate these results next time."*, and `50 domains · 18 SQL tasks`.
 
-### Step 10 — Optional Specific Domain Selector
+### Step 10 — Optional Specific Domain Selector (`1744116`, merged as `82c2d70`)
 - Added `_domain_options()` helper in `app/main.py` passing all 50 sorted `(key, display_name)` domains to `index.html`.
 - Added optional `domain_key: str = Form("")` to `POST /generate` (validates against `DOMAIN_SCHEMAS` returning `400` if invalid; passes `domain_key or None` to `run_pipeline`).
 - Added a clean optional **Domain** `<select>` in `app/templates/index.html` defaulting to **Random (from seed)**.
 - Also set local `dev` upstream tracking ref to `origin/dev`.
+- **Pushed:** `82c2d70` -> `origin/dev`.
+
+### Step 11 — Data-Driven Domain Registry (`app/domains_data/*.json`)
+- Exported all 50 domain schemas from the 2,095-line monolithic `app/domains.py` into individual JSON files under `app/domains_data/<key>.json`.
+- Replaced `app/domains.py` with a compact auto-discovery loader (`load_domains()`), full schema validator (`validate_domain()` / `validate_all_domains()`), and CLI entry point (`python -m app.domains`), preserving all existing public exports (`DOMAIN_SCHEMAS`, `get_all_tables`, `get_insert_order`, `get_delete_order`, `get_main_tables`, `get_domain_keys`).
+- Removed the hardcoded `assert len(DOMAIN_SCHEMAS) == 50` and fixed stale `"Thirty"` / `"30 distinct logical databases"` comments so adding a new domain only requires dropping a single JSON file into `app/domains_data/`.
+- Added `Validate domain JSON schemas` (`python -m app.domains`) to the `lint-and-build` job in `.github/workflows/ci-cd.yml`.
 
 ## Future Evolution Agenda
 

@@ -1,0 +1,250 @@
+{
+  "display_name": "Agriculture & Farming",
+  "main_tables": [
+    {
+      "name": "farms",
+      "columns": [
+        {
+          "name": "farm_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "farm_name",
+          "type": "VARCHAR(120)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "location",
+          "type": "VARCHAR(100)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "acreage",
+          "type": "DECIMAL(10,2)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "crops",
+      "columns": [
+        {
+          "name": "crop_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "farm_id",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "crop_name",
+          "type": "VARCHAR(80)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "season",
+          "type": "VARCHAR(20)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "yield_tons",
+          "type": "DECIMAL(8,2)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": [
+        {
+          "column": "farm_id",
+          "references_table": "farms",
+          "references_column": "farm_id"
+        }
+      ]
+    },
+    {
+      "name": "buyers",
+      "columns": [
+        {
+          "name": "buyer_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "buyer_name",
+          "type": "VARCHAR(100)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "company",
+          "type": "VARCHAR(100)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "contact_email",
+          "type": "VARCHAR(120)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": false,
+          "unique": true,
+          "default": null
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "crop_sales",
+      "columns": [
+        {
+          "name": "sale_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "crop_id",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "buyer_id",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "sale_date",
+          "type": "DATE",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "quantity_tons",
+          "type": "DECIMAL(8,2)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "total_price",
+          "type": "DECIMAL(12,2)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": [
+        {
+          "column": "crop_id",
+          "references_table": "crops",
+          "references_column": "crop_id"
+        },
+        {
+          "column": "buyer_id",
+          "references_table": "buyers",
+          "references_column": "buyer_id"
+        }
+      ]
+    }
+  ],
+  "dummy_table": {
+    "name": "harvest_notes",
+    "columns": [
+      {
+        "name": "stage_id",
+        "type": "INT",
+        "primary_key": false,
+        "auto_increment": false,
+        "not_null": false,
+        "unique": false,
+        "default": null
+      },
+      {
+        "name": "stage_info",
+        "type": "VARCHAR(200)",
+        "primary_key": false,
+        "auto_increment": false,
+        "not_null": false,
+        "unique": false,
+        "default": null
+      },
+      {
+        "name": "staged_on",
+        "type": "DATE",
+        "primary_key": false,
+        "auto_increment": false,
+        "not_null": false,
+        "unique": false,
+        "default": null
+      }
+    ],
+    "foreign_keys": []
+  }
+}

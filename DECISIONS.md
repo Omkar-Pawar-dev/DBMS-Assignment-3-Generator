@@ -25,3 +25,7 @@
 ## 2026-12-30 — Seed-Only Deterministic Randomization (SHA-256)
 - **Decision:** Replace `hash(name|roll|class|timestamp)` with `SHA-256(seed_key)` so only the customizable `seed` controls domain selection (50 domains), mock data, and connection ID.
 - **Why:** Python's built-in `hash()` is randomized per process and timestamps prevented replication. SHA-256 guarantees identical seeds produce identical outputs across restarts while fresh random seeds default on every page load for uniqueness.
+
+## 2026-12-30 — Data-Driven Domain Registry (`app/domains_data/*.json`)
+- **Decision:** Split the 2,095-line monolithic `app/domains.py` into per-domain JSON files under `app/domains_data/<key>.json`, auto-loaded and validated at startup and via `python -m app.domains` in CI.
+- **Why:** Adding a new domain now only requires dropping in one small JSON file (no touching Python code or hardcoded `== 50` assertions), while keeping `DOMAIN_SCHEMAS` and all helper APIs unchanged for the rest of the app.

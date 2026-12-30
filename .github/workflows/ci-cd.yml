@@ -34,6 +34,9 @@ jobs:
       - name: Compile Python files
         run: python -m compileall -q app
 
+      - name: Validate domain JSON schemas
+        run: python -m app.domains
+
       - name: Verify app imports
         run: python -c "from app.main import app; print('App imported OK:', app.title)"
 
