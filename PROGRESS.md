@@ -11,7 +11,8 @@
 | 4 | Auto-promote production-only files from `origin/dev` to `main` after CI passes | `feat/auto-promote-dev-to-main` -> `dev` | `3682447` (merge `d3b6da9`) | YAML valid; `test-and-merge.ps1` passed | Pushed to `origin/dev` |
 | 5 | Strip local `localhost`/`rootpass` fallbacks & `docker-compose.yml` during promotion to `main` | `fix/strip-prod-fallbacks` -> `dev` | `cac37bb` (merge `a92ad8a`) | YAML valid; patcher dry-run passed | Local on `dev` (awaiting push) |
 | 6 | Remove `--no-cache-dir` in CI so `actions/setup-python` pip cache populates cleanly | `fix/ci-pip-cache` -> `dev` | `61e56a5` (merge `7c71af9`) | YAML valid | Local on `dev` (awaiting push) |
-| 7 | Upgrade UI/UX with 3D animations, transitions, interactive guide, and accessible form validation | `feat/ui-ux-3d-guide` -> `dev` | *pending commit* | HTML/JS syntax & fallback guard check | Local on `dev` (awaiting explicit push approval) |
+| 7 | Upgrade UI/UX with 3D animations, transitions, interactive guide, and accessible form validation | `feat/ui-ux-3d-guide` -> `dev` | `f256970` (merge `90e12b5`) | `NO_FALLBACK_LEAK`; `node --check` passed | Local on `dev` (superseded by Step 8) |
+| 8 | Declutter UI to minimal centered 3D card + on-demand `<dialog>` guide + refined charcoal/emerald palette | `fix/minimal-3d-ui` -> `dev` | *pending commit* | `NO_FALLBACK_LEAK`; `node --check` passed | Local on `dev` (awaiting explicit push approval) |
 
 ## Standing Policies
 
@@ -63,15 +64,17 @@
 ### Step 6 — Fix CI pip cache warning (`61e56a5`, merged as `7c71af9`)
 - Removed `--no-cache-dir` from both `pip install` steps in `.github/workflows/ci-cd.yml` so `/home/runner/.cache/pip` is populated and reused by `actions/setup-python@v5` (`cache: "pip"`).
 
-### Step 7 — UI/UX Upgrade with 3D Animations & Guide
-- Redesigned `app/templates/index.html` with:
-  - Ambient 3D perspective grid floor, floating aurora orbs, and spinning 3D SQL/ER/DB cube emblem (`transform`/`opacity` only, wrapped in `@media (prefers-reduced-motion: no-preference)`).
-  - Visible **Pause/Play 3D Motion** toggle in the header (WCAG 2.2.2) defaulting to paused when reduced motion is preferred.
-  - Pointer-tracking 3D tilt form card with specular glare, tactile 3D submit button, entrance transitions, and 3D hover lift on guide step cards.
-  - Accessible post-interaction form validation (`:user-invalid` / `:user-valid`, hints above inputs, synced `aria-invalid` + `aria-describedby` + polite live announcer).
-  - `fetch("/generate")` blob download flow with animated stage progress bar and inline success/error banners.
-  - Split-column guide featuring a 4-step pipeline timeline and smooth native `<details>`/`<summary>` accordion (ZIP structure, 18 SQL tasks, determinism, tips).
-- Updated `USER_FLOWS.md` to match the new UI/UX flows.
+### Step 7 — UI/UX Upgrade with 3D Animations & Guide (`f256970`, merged as `90e12b5`)
+- Redesigned `app/templates/index.html` with a two-column layout, 3D background grid, floating orbs, tilt card, and accordion guide.
+- **Feedback:** Too cluttered and generic slate/blue palette; superseded by Step 8.
+
+### Step 8 — Minimal 3D UI & Refined Charcoal/Emerald Palette
+- Decluttered `app/templates/index.html` to a single centered glass card with generous breathing room.
+- Replaced noisy background orbs/grid/two-column layout with a refined deep charcoal-obsidian canvas (`#0b0d10` -> `#12151b`), hairline graphite card, warm ivory text, and crisp emerald accents (`#10b981` / `#34d399`).
+- Kept subtle 3D polish: delicate spinning wireframe cube mark, gentle pointer tilt (`±6deg`), and tactile 3D emerald button.
+- Moved the guide into a clean on-demand native `<dialog>` modal opened from **How it works** below the card.
+- Kept accessible `:user-invalid` validation, polite live region announcer, motion pause/play toggle, and `fetch("/generate")` blob download progress bar.
+- Updated `USER_FLOWS.md` to reflect the new layout.
 
 ## Future Evolution Agenda
 
