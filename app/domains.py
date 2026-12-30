@@ -1253,6 +1253,788 @@ DOMAIN_SCHEMAS: dict[str, dict[str, Any]] = {
             _col("staged_on", "DATE"),
         ]),
     },
+
+    "sports_league": {
+        "display_name": "Sports League",
+        "main_tables": [
+            _table("leagues", [
+                _col("league_id", "INT", pk=True, auto_increment=True),
+                _col("league_name", "VARCHAR(120)", not_null=True),
+                _col("country", "VARCHAR(80)", not_null=True),
+                _col("founded_year", "SMALLINT"),
+            ]),
+            _table("teams", [
+                _col("team_id", "INT", pk=True, auto_increment=True),
+                _col("league_id", "INT", not_null=True),
+                _col("team_name", "VARCHAR(100)", not_null=True),
+                _col("points", "INT", not_null=True),
+            ], [_fk("league_id", "leagues", "league_id")]),
+            _table("stadiums", [
+                _col("stadium_id", "INT", pk=True, auto_increment=True),
+                _col("stadium_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("capacity", "INT", not_null=True),
+            ]),
+            _table("matches", [
+                _col("match_id", "INT", pk=True, auto_increment=True),
+                _col("team_id", "INT", not_null=True),
+                _col("stadium_id", "INT", not_null=True),
+                _col("match_date", "DATE", not_null=True),
+                _col("ticket_price", "DECIMAL(8,2)", not_null=True),
+            ], [
+                _fk("team_id", "teams", "team_id"),
+                _fk("stadium_id", "stadiums", "stadium_id"),
+            ]),
+        ],
+        "dummy_table": _table("match_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "podcast": {
+        "display_name": "Podcast Network",
+        "main_tables": [
+            _table("networks", [
+                _col("network_id", "INT", pk=True, auto_increment=True),
+                _col("network_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("launch_year", "SMALLINT"),
+            ]),
+            _table("shows", [
+                _col("show_id", "INT", pk=True, auto_increment=True),
+                _col("network_id", "INT", not_null=True),
+                _col("show_title", "VARCHAR(120)", not_null=True),
+                _col("rating", "DECIMAL(3,1)"),
+            ], [_fk("network_id", "networks", "network_id")]),
+            _table("hosts", [
+                _col("host_id", "INT", pk=True, auto_increment=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("city", "VARCHAR(80)"),
+            ]),
+            _table("episodes", [
+                _col("episode_id", "INT", pk=True, auto_increment=True),
+                _col("show_id", "INT", not_null=True),
+                _col("host_id", "INT", not_null=True),
+                _col("episode_title", "VARCHAR(120)", not_null=True),
+                _col("release_date", "DATE", not_null=True),
+                _col("duration_min", "INT", not_null=True),
+            ], [
+                _fk("show_id", "shows", "show_id"),
+                _fk("host_id", "hosts", "host_id"),
+            ]),
+        ],
+        "dummy_table": _table("audio_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "coworking": {
+        "display_name": "Coworking Space",
+        "main_tables": [
+            _table("hubs", [
+                _col("hub_id", "INT", pk=True, auto_increment=True),
+                _col("hub_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("total_desks", "INT", not_null=True),
+            ]),
+            _table("desks", [
+                _col("desk_id", "INT", pk=True, auto_increment=True),
+                _col("hub_id", "INT", not_null=True),
+                _col("desk_code", "VARCHAR(20)", not_null=True),
+                _col("hourly_rate", "DECIMAL(8,2)", not_null=True),
+            ], [_fk("hub_id", "hubs", "hub_id")]),
+            _table("cowork_members", [
+                _col("member_id", "INT", pk=True, auto_increment=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("company", "VARCHAR(100)"),
+            ]),
+            _table("desk_bookings", [
+                _col("booking_id", "INT", pk=True, auto_increment=True),
+                _col("desk_id", "INT", not_null=True),
+                _col("member_id", "INT", not_null=True),
+                _col("booking_date", "DATE", not_null=True),
+                _col("total_fee", "DECIMAL(8,2)", not_null=True),
+            ], [
+                _fk("desk_id", "desks", "desk_id"),
+                _fk("member_id", "cowork_members", "member_id"),
+            ]),
+        ],
+        "dummy_table": _table("hub_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "bakery": {
+        "display_name": "Bakery Management",
+        "main_tables": [
+            _table("bakeries", [
+                _col("bakery_id", "INT", pk=True, auto_increment=True),
+                _col("bakery_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("star_rating", "TINYINT"),
+            ]),
+            _table("pastries", [
+                _col("pastry_id", "INT", pk=True, auto_increment=True),
+                _col("bakery_id", "INT", not_null=True),
+                _col("pastry_name", "VARCHAR(100)", not_null=True),
+                _col("price", "DECIMAL(8,2)", not_null=True),
+            ], [_fk("bakery_id", "bakeries", "bakery_id")]),
+            _table("bakery_customers", [
+                _col("customer_id", "INT", pk=True, auto_increment=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("phone", "VARCHAR(20)"),
+            ]),
+            _table("bakery_orders", [
+                _col("order_id", "INT", pk=True, auto_increment=True),
+                _col("pastry_id", "INT", not_null=True),
+                _col("customer_id", "INT", not_null=True),
+                _col("order_date", "DATE", not_null=True),
+                _col("quantity", "INT", not_null=True),
+                _col("total_amount", "DECIMAL(10,2)", not_null=True),
+            ], [
+                _fk("pastry_id", "pastries", "pastry_id"),
+                _fk("customer_id", "bakery_customers", "customer_id"),
+            ]),
+        ],
+        "dummy_table": _table("recipe_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "auto_repair": {
+        "display_name": "Auto Repair Shop",
+        "main_tables": [
+            _table("garages", [
+                _col("garage_id", "INT", pk=True, auto_increment=True),
+                _col("garage_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("bays_count", "INT", not_null=True),
+            ]),
+            _table("mechanics", [
+                _col("mechanic_id", "INT", pk=True, auto_increment=True),
+                _col("garage_id", "INT", not_null=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("hourly_rate", "DECIMAL(8,2)", not_null=True),
+            ], [_fk("garage_id", "garages", "garage_id")]),
+            _table("vehicles", [
+                _col("vehicle_id", "INT", pk=True, auto_increment=True),
+                _col("plate_number", "VARCHAR(20)", not_null=True, unique=True),
+                _col("model_name", "VARCHAR(80)", not_null=True),
+                _col("model_year", "SMALLINT"),
+            ]),
+            _table("repair_jobs", [
+                _col("job_id", "INT", pk=True, auto_increment=True),
+                _col("mechanic_id", "INT", not_null=True),
+                _col("vehicle_id", "INT", not_null=True),
+                _col("job_date", "DATE", not_null=True),
+                _col("repair_cost", "DECIMAL(10,2)", not_null=True),
+            ], [
+                _fk("mechanic_id", "mechanics", "mechanic_id"),
+                _fk("vehicle_id", "vehicles", "vehicle_id"),
+            ]),
+        ],
+        "dummy_table": _table("shop_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "salon": {
+        "display_name": "Salon & Spa",
+        "main_tables": [
+            _table("salons", [
+                _col("salon_id", "INT", pk=True, auto_increment=True),
+                _col("salon_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("star_rating", "TINYINT"),
+            ]),
+            _table("stylists", [
+                _col("stylist_id", "INT", pk=True, auto_increment=True),
+                _col("salon_id", "INT", not_null=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("service_fee", "DECIMAL(8,2)", not_null=True),
+            ], [_fk("salon_id", "salons", "salon_id")]),
+            _table("salon_clients", [
+                _col("client_id", "INT", pk=True, auto_increment=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("phone", "VARCHAR(20)"),
+            ]),
+            _table("appointments", [
+                _col("appointment_id", "INT", pk=True, auto_increment=True),
+                _col("stylist_id", "INT", not_null=True),
+                _col("client_id", "INT", not_null=True),
+                _col("appt_date", "DATE", not_null=True),
+                _col("amount", "DECIMAL(8,2)", not_null=True),
+            ], [
+                _fk("stylist_id", "stylists", "stylist_id"),
+                _fk("client_id", "salon_clients", "client_id"),
+            ]),
+        ],
+        "dummy_table": _table("salon_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "railway": {
+        "display_name": "Railway Reservation",
+        "main_tables": [
+            _table("rail_zones", [
+                _col("zone_id", "INT", pk=True, auto_increment=True),
+                _col("zone_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("station_count", "INT", not_null=True),
+            ]),
+            _table("trains", [
+                _col("train_id", "INT", pk=True, auto_increment=True),
+                _col("zone_id", "INT", not_null=True),
+                _col("train_name", "VARCHAR(100)", not_null=True),
+                _col("fare", "DECIMAL(8,2)", not_null=True),
+            ], [_fk("zone_id", "rail_zones", "zone_id")]),
+            _table("passengers", [
+                _col("passenger_id", "INT", pk=True, auto_increment=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("phone", "VARCHAR(20)"),
+            ]),
+            _table("rail_tickets", [
+                _col("ticket_id", "INT", pk=True, auto_increment=True),
+                _col("train_id", "INT", not_null=True),
+                _col("passenger_id", "INT", not_null=True),
+                _col("travel_date", "DATE", not_null=True),
+                _col("ticket_price", "DECIMAL(8,2)", not_null=True),
+            ], [
+                _fk("train_id", "trains", "train_id"),
+                _fk("passenger_id", "passengers", "passenger_id"),
+            ]),
+        ],
+        "dummy_table": _table("rail_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "weather": {
+        "display_name": "Weather Monitoring",
+        "main_tables": [
+            _table("regions", [
+                _col("region_id", "INT", pk=True, auto_increment=True),
+                _col("region_name", "VARCHAR(120)", not_null=True),
+                _col("country", "VARCHAR(80)", not_null=True),
+                _col("station_count", "INT", not_null=True),
+            ]),
+            _table("weather_stations", [
+                _col("station_id", "INT", pk=True, auto_increment=True),
+                _col("region_id", "INT", not_null=True),
+                _col("station_name", "VARCHAR(100)", not_null=True),
+                _col("altitude_m", "INT", not_null=True),
+            ], [_fk("region_id", "regions", "region_id")]),
+            _table("sensors", [
+                _col("sensor_id", "INT", pk=True, auto_increment=True),
+                _col("sensor_name", "VARCHAR(100)", not_null=True),
+                _col("sensor_type", "VARCHAR(60)", not_null=True),
+                _col("accuracy_pct", "DECIMAL(5,2)"),
+            ]),
+            _table("readings", [
+                _col("reading_id", "INT", pk=True, auto_increment=True),
+                _col("station_id", "INT", not_null=True),
+                _col("sensor_id", "INT", not_null=True),
+                _col("recorded_on", "DATE", not_null=True),
+                _col("temperature", "DECIMAL(5,2)", not_null=True),
+            ], [
+                _fk("station_id", "weather_stations", "station_id"),
+                _fk("sensor_id", "sensors", "sensor_id"),
+            ]),
+        ],
+        "dummy_table": _table("weather_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "gaming": {
+        "display_name": "Esports & Gaming",
+        "main_tables": [
+            _table("tournaments", [
+                _col("tournament_id", "INT", pk=True, auto_increment=True),
+                _col("tournament_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("prize_pool", "DECIMAL(10,2)", not_null=True),
+            ]),
+            _table("clans", [
+                _col("clan_id", "INT", pk=True, auto_increment=True),
+                _col("tournament_id", "INT", not_null=True),
+                _col("clan_name", "VARCHAR(100)", not_null=True),
+                _col("rank_score", "INT", not_null=True),
+            ], [_fk("tournament_id", "tournaments", "tournament_id")]),
+            _table("players", [
+                _col("player_id", "INT", pk=True, auto_increment=True),
+                _col("gamertag", "VARCHAR(80)", not_null=True, unique=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("level", "TINYINT"),
+            ]),
+            _table("game_results", [
+                _col("result_id", "INT", pk=True, auto_increment=True),
+                _col("clan_id", "INT", not_null=True),
+                _col("player_id", "INT", not_null=True),
+                _col("played_on", "DATE", not_null=True),
+                _col("score", "INT", not_null=True),
+            ], [
+                _fk("clan_id", "clans", "clan_id"),
+                _fk("player_id", "players", "player_id"),
+            ]),
+        ],
+        "dummy_table": _table("match_logs", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "charity": {
+        "display_name": "Charity & Donations",
+        "main_tables": [
+            _table("charities", [
+                _col("charity_id", "INT", pk=True, auto_increment=True),
+                _col("charity_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("founded_year", "SMALLINT"),
+            ]),
+            _table("campaigns", [
+                _col("campaign_id", "INT", pk=True, auto_increment=True),
+                _col("charity_id", "INT", not_null=True),
+                _col("campaign_name", "VARCHAR(120)", not_null=True),
+                _col("goal_amount", "DECIMAL(10,2)", not_null=True),
+            ], [_fk("charity_id", "charities", "charity_id")]),
+            _table("donors", [
+                _col("donor_id", "INT", pk=True, auto_increment=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("city", "VARCHAR(80)"),
+            ]),
+            _table("donations", [
+                _col("donation_id", "INT", pk=True, auto_increment=True),
+                _col("campaign_id", "INT", not_null=True),
+                _col("donor_id", "INT", not_null=True),
+                _col("donated_on", "DATE", not_null=True),
+                _col("amount", "DECIMAL(10,2)", not_null=True),
+            ], [
+                _fk("campaign_id", "campaigns", "campaign_id"),
+                _fk("donor_id", "donors", "donor_id"),
+            ]),
+        ],
+        "dummy_table": _table("charity_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "law_firm": {
+        "display_name": "Law Firm Cases",
+        "main_tables": [
+            _table("firms", [
+                _col("firm_id", "INT", pk=True, auto_increment=True),
+                _col("firm_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("founded_year", "SMALLINT"),
+            ]),
+            _table("attorneys", [
+                _col("attorney_id", "INT", pk=True, auto_increment=True),
+                _col("firm_id", "INT", not_null=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("hourly_rate", "DECIMAL(8,2)", not_null=True),
+            ], [_fk("firm_id", "firms", "firm_id")]),
+            _table("legal_clients", [
+                _col("client_id", "INT", pk=True, auto_increment=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("phone", "VARCHAR(20)"),
+            ]),
+            _table("cases", [
+                _col("case_id", "INT", pk=True, auto_increment=True),
+                _col("attorney_id", "INT", not_null=True),
+                _col("client_id", "INT", not_null=True),
+                _col("filed_on", "DATE", not_null=True),
+                _col("billing_total", "DECIMAL(10,2)", not_null=True),
+            ], [
+                _fk("attorney_id", "attorneys", "attorney_id"),
+                _fk("client_id", "legal_clients", "client_id"),
+            ]),
+        ],
+        "dummy_table": _table("case_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "dental": {
+        "display_name": "Dental Clinic",
+        "main_tables": [
+            _table("clinics", [
+                _col("clinic_id", "INT", pk=True, auto_increment=True),
+                _col("clinic_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("room_count", "INT", not_null=True),
+            ]),
+            _table("dentists", [
+                _col("dentist_id", "INT", pk=True, auto_increment=True),
+                _col("clinic_id", "INT", not_null=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("consult_fee", "DECIMAL(8,2)", not_null=True),
+            ], [_fk("clinic_id", "clinics", "clinic_id")]),
+            _table("dental_patients", [
+                _col("patient_id", "INT", pk=True, auto_increment=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("phone", "VARCHAR(20)"),
+            ]),
+            _table("treatments", [
+                _col("treatment_id", "INT", pk=True, auto_increment=True),
+                _col("dentist_id", "INT", not_null=True),
+                _col("patient_id", "INT", not_null=True),
+                _col("visit_date", "DATE", not_null=True),
+                _col("cost", "DECIMAL(8,2)", not_null=True),
+            ], [
+                _fk("dentist_id", "dentists", "dentist_id"),
+                _fk("patient_id", "dental_patients", "patient_id"),
+            ]),
+        ],
+        "dummy_table": _table("dental_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "laundry": {
+        "display_name": "Laundry Service",
+        "main_tables": [
+            _table("branches", [
+                _col("branch_id", "INT", pk=True, auto_increment=True),
+                _col("branch_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("machine_count", "INT", not_null=True),
+            ]),
+            _table("services", [
+                _col("service_id", "INT", pk=True, auto_increment=True),
+                _col("branch_id", "INT", not_null=True),
+                _col("service_name", "VARCHAR(100)", not_null=True),
+                _col("price_per_kg", "DECIMAL(6,2)", not_null=True),
+            ], [_fk("branch_id", "branches", "branch_id")]),
+            _table("laundry_customers", [
+                _col("customer_id", "INT", pk=True, auto_increment=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("phone", "VARCHAR(20)"),
+            ]),
+            _table("laundry_orders", [
+                _col("order_id", "INT", pk=True, auto_increment=True),
+                _col("service_id", "INT", not_null=True),
+                _col("customer_id", "INT", not_null=True),
+                _col("drop_date", "DATE", not_null=True),
+                _col("bill_amount", "DECIMAL(8,2)", not_null=True),
+            ], [
+                _fk("service_id", "services", "service_id"),
+                _fk("customer_id", "laundry_customers", "customer_id"),
+            ]),
+        ],
+        "dummy_table": _table("wash_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "aquarium": {
+        "display_name": "Aquarium Exhibits",
+        "main_tables": [
+            _table("aquariums", [
+                _col("aquarium_id", "INT", pk=True, auto_increment=True),
+                _col("aquarium_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("tank_count", "INT", not_null=True),
+            ]),
+            _table("tanks", [
+                _col("tank_id", "INT", pk=True, auto_increment=True),
+                _col("aquarium_id", "INT", not_null=True),
+                _col("tank_name", "VARCHAR(100)", not_null=True),
+                _col("volume_liters", "INT", not_null=True),
+            ], [_fk("aquarium_id", "aquariums", "aquarium_id")]),
+            _table("visitors", [
+                _col("visitor_id", "INT", pk=True, auto_increment=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("city", "VARCHAR(80)"),
+            ]),
+            _table("passes", [
+                _col("pass_id", "INT", pk=True, auto_increment=True),
+                _col("tank_id", "INT", not_null=True),
+                _col("visitor_id", "INT", not_null=True),
+                _col("visit_date", "DATE", not_null=True),
+                _col("price", "DECIMAL(8,2)", not_null=True),
+            ], [
+                _fk("tank_id", "tanks", "tank_id"),
+                _fk("visitor_id", "visitors", "visitor_id"),
+            ]),
+        ],
+        "dummy_table": _table("tank_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "solar": {
+        "display_name": "Solar Energy Grid",
+        "main_tables": [
+            _table("solar_plants", [
+                _col("plant_id", "INT", pk=True, auto_increment=True),
+                _col("plant_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("capacity_mw", "INT", not_null=True),
+            ]),
+            _table("inverters", [
+                _col("inverter_id", "INT", pk=True, auto_increment=True),
+                _col("plant_id", "INT", not_null=True),
+                _col("model_code", "VARCHAR(40)", not_null=True),
+                _col("output_kw", "DECIMAL(8,2)", not_null=True),
+            ], [_fk("plant_id", "solar_plants", "plant_id")]),
+            _table("grid_buyers", [
+                _col("buyer_id", "INT", pk=True, auto_increment=True),
+                _col("buyer_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("city", "VARCHAR(80)"),
+            ]),
+            _table("energy_sales", [
+                _col("sale_id", "INT", pk=True, auto_increment=True),
+                _col("inverter_id", "INT", not_null=True),
+                _col("buyer_id", "INT", not_null=True),
+                _col("sale_date", "DATE", not_null=True),
+                _col("revenue", "DECIMAL(10,2)", not_null=True),
+            ], [
+                _fk("inverter_id", "inverters", "inverter_id"),
+                _fk("buyer_id", "grid_buyers", "buyer_id"),
+            ]),
+        ],
+        "dummy_table": _table("grid_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "florist": {
+        "display_name": "Florist Shop",
+        "main_tables": [
+            _table("flower_shops", [
+                _col("shop_id", "INT", pk=True, auto_increment=True),
+                _col("shop_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("rating", "DECIMAL(3,1)"),
+            ]),
+            _table("bouquets", [
+                _col("bouquet_id", "INT", pk=True, auto_increment=True),
+                _col("shop_id", "INT", not_null=True),
+                _col("bouquet_name", "VARCHAR(100)", not_null=True),
+                _col("price", "DECIMAL(8,2)", not_null=True),
+            ], [_fk("shop_id", "flower_shops", "shop_id")]),
+            _table("buyers", [
+                _col("buyer_id", "INT", pk=True, auto_increment=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("phone", "VARCHAR(20)"),
+            ]),
+            _table("floral_orders", [
+                _col("order_id", "INT", pk=True, auto_increment=True),
+                _col("bouquet_id", "INT", not_null=True),
+                _col("buyer_id", "INT", not_null=True),
+                _col("order_date", "DATE", not_null=True),
+                _col("total_cost", "DECIMAL(8,2)", not_null=True),
+            ], [
+                _fk("bouquet_id", "bouquets", "bouquet_id"),
+                _fk("buyer_id", "buyers", "buyer_id"),
+            ]),
+        ],
+        "dummy_table": _table("petal_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "coding_bootcamp": {
+        "display_name": "Coding Bootcamp",
+        "main_tables": [
+            _table("campuses", [
+                _col("campus_id", "INT", pk=True, auto_increment=True),
+                _col("campus_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("seats", "INT", not_null=True),
+            ]),
+            _table("cohorts", [
+                _col("cohort_id", "INT", pk=True, auto_increment=True),
+                _col("campus_id", "INT", not_null=True),
+                _col("cohort_name", "VARCHAR(100)", not_null=True),
+                _col("tuition_fee", "DECIMAL(10,2)", not_null=True),
+            ], [_fk("campus_id", "campuses", "campus_id")]),
+            _table("learners", [
+                _col("learner_id", "INT", pk=True, auto_increment=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("city", "VARCHAR(80)"),
+            ]),
+            _table("bootcamp_enrollments", [
+                _col("enrollment_id", "INT", pk=True, auto_increment=True),
+                _col("cohort_id", "INT", not_null=True),
+                _col("learner_id", "INT", not_null=True),
+                _col("enrolled_on", "DATE", not_null=True),
+                _col("amount_paid", "DECIMAL(10,2)", not_null=True),
+            ], [
+                _fk("cohort_id", "cohorts", "cohort_id"),
+                _fk("learner_id", "learners", "learner_id"),
+            ]),
+        ],
+        "dummy_table": _table("cohort_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "vineyard": {
+        "display_name": "Vineyard & Winery",
+        "main_tables": [
+            _table("estates", [
+                _col("estate_id", "INT", pk=True, auto_increment=True),
+                _col("estate_name", "VARCHAR(120)", not_null=True),
+                _col("region", "VARCHAR(80)", not_null=True),
+                _col("acres", "INT", not_null=True),
+            ]),
+            _table("vintages", [
+                _col("vintage_id", "INT", pk=True, auto_increment=True),
+                _col("estate_id", "INT", not_null=True),
+                _col("wine_name", "VARCHAR(100)", not_null=True),
+                _col("bottle_price", "DECIMAL(8,2)", not_null=True),
+            ], [_fk("estate_id", "estates", "estate_id")]),
+            _table("distributors", [
+                _col("distributor_id", "INT", pk=True, auto_increment=True),
+                _col("company_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("city", "VARCHAR(80)"),
+            ]),
+            _table("shipments", [
+                _col("shipment_id", "INT", pk=True, auto_increment=True),
+                _col("vintage_id", "INT", not_null=True),
+                _col("distributor_id", "INT", not_null=True),
+                _col("ship_date", "DATE", not_null=True),
+                _col("shipment_value", "DECIMAL(10,2)", not_null=True),
+            ], [
+                _fk("vintage_id", "vintages", "vintage_id"),
+                _fk("distributor_id", "distributors", "distributor_id"),
+            ]),
+        ],
+        "dummy_table": _table("cellar_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "astronomy": {
+        "display_name": "Astronomy Observatory",
+        "main_tables": [
+            _table("observatories", [
+                _col("observatory_id", "INT", pk=True, auto_increment=True),
+                _col("observatory_name", "VARCHAR(120)", not_null=True),
+                _col("country", "VARCHAR(80)", not_null=True),
+                _col("elevation_m", "INT", not_null=True),
+            ]),
+            _table("telescopes", [
+                _col("telescope_id", "INT", pk=True, auto_increment=True),
+                _col("observatory_id", "INT", not_null=True),
+                _col("telescope_name", "VARCHAR(100)", not_null=True),
+                _col("aperture_cm", "INT", not_null=True),
+            ], [_fk("observatory_id", "observatories", "observatory_id")]),
+            _table("researchers", [
+                _col("researcher_id", "INT", pk=True, auto_increment=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("city", "VARCHAR(80)"),
+            ]),
+            _table("observations", [
+                _col("observation_id", "INT", pk=True, auto_increment=True),
+                _col("telescope_id", "INT", not_null=True),
+                _col("researcher_id", "INT", not_null=True),
+                _col("observed_on", "DATE", not_null=True),
+                _col("exposure_sec", "INT", not_null=True),
+            ], [
+                _fk("telescope_id", "telescopes", "telescope_id"),
+                _fk("researcher_id", "researchers", "researcher_id"),
+            ]),
+        ],
+        "dummy_table": _table("sky_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
+
+    "food_delivery": {
+        "display_name": "Food Delivery Platform",
+        "main_tables": [
+            _table("kitchens", [
+                _col("kitchen_id", "INT", pk=True, auto_increment=True),
+                _col("kitchen_name", "VARCHAR(120)", not_null=True),
+                _col("city", "VARCHAR(80)", not_null=True),
+                _col("star_rating", "TINYINT"),
+            ]),
+            _table("dishes", [
+                _col("dish_id", "INT", pk=True, auto_increment=True),
+                _col("kitchen_id", "INT", not_null=True),
+                _col("dish_name", "VARCHAR(100)", not_null=True),
+                _col("price", "DECIMAL(8,2)", not_null=True),
+            ], [_fk("kitchen_id", "kitchens", "kitchen_id")]),
+            _table("diners", [
+                _col("diner_id", "INT", pk=True, auto_increment=True),
+                _col("full_name", "VARCHAR(100)", not_null=True),
+                _col("email", "VARCHAR(120)", not_null=True, unique=True),
+                _col("phone", "VARCHAR(20)"),
+            ]),
+            _table("deliveries", [
+                _col("delivery_id", "INT", pk=True, auto_increment=True),
+                _col("dish_id", "INT", not_null=True),
+                _col("diner_id", "INT", not_null=True),
+                _col("ordered_on", "DATE", not_null=True),
+                _col("total_amount", "DECIMAL(8,2)", not_null=True),
+            ], [
+                _fk("dish_id", "dishes", "dish_id"),
+                _fk("diner_id", "diners", "diner_id"),
+            ]),
+        ],
+        "dummy_table": _table("delivery_notes", [
+            _col("note_id", "INT"),
+            _col("note_text", "VARCHAR(200)"),
+            _col("noted_on", "DATE"),
+        ]),
+    },
 }
 
 
@@ -1303,11 +2085,11 @@ def get_main_tables(domain: dict) -> list[dict]:
 
 
 def get_domain_keys() -> list[str]:
-    """Return sorted list of all 30 domain keys."""
+    """Return sorted list of all 50 domain keys."""
     return sorted(DOMAIN_SCHEMAS.keys())
 
 
-assert len(DOMAIN_SCHEMAS) == 30, f"Expected 30 domains, got {len(DOMAIN_SCHEMAS)}"
+assert len(DOMAIN_SCHEMAS) == 50, f"Expected 50 domains, got {len(DOMAIN_SCHEMAS)}"
 
 for _key, _domain in DOMAIN_SCHEMAS.items():
     assert len(_domain["main_tables"]) >= 4, f"Domain {_key} has fewer than 4 main tables"

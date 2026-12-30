@@ -10,7 +10,12 @@ import re
 from dataclasses import dataclass, field
 
 from app.domains import DOMAIN_SCHEMAS, get_main_tables
-from app.faker_data import build_insert_sql, create_unique_seed, populate_all_tables
+from app.faker_data import (
+    build_insert_sql,
+    derive_seed_from_key,
+    generate_random_seed_key,
+    populate_all_tables,
+)
 from app.schema_builder import build_dummy_create_sql, build_task1_create_statements
 from app.sql_executor import MySQLExecutor, QueryResult, make_database_name, section_banner
 
@@ -23,6 +28,7 @@ class PipelineOutput:
     domain_name: str
     database_name: str
     seed: int
+    seed_key: str = ""
     connection_id: int = 13
     results: list[QueryResult] = field(default_factory=list)
     table_data: list[tuple[dict, list[dict]]] = field(default_factory=list)
@@ -150,22 +156,26 @@ def run_pipeline(
     roll_number: str,
     student_class: str,
     domain_key: str | None = None,
+    seed_key: str | None = None,
 ) -> PipelineOutput:
     """
     Execute the full 18-task pipeline for one student submission.
-    Randomly assigns a domain if not specified.
+    Randomization (domain, mock data, connection ID) is driven strictly by seed_key.
+    Student details (name, roll number, class) do not affect the seed or generated data.
     """
-    available = list(DOMAIN_SCHEMAS.keys())
+    effective_seed_key = (seed_key or "").strip() or generate_random_seed_key()
+    seed = derive_seed_from_key(effective_seed_key)
+    rng = random.Random(seed)
+
+    available = sorted(DOMAIN_SCHEMAS.keys())
     if domain_key is None:
-        seed_for_domain = create_unique_seed(student_name, roll_number, student_class)
-        rng = random.Random(seed_for_domain)
         domain_key = rng.choice(available)
 
     domain = DOMAIN_SCHEMAS[domain_key]
-    seed = create_unique_seed(student_name, roll_number, student_class)
     db_name = make_database_name(domain_key, domain["display_name"])
 
     executor = MySQLExecutor()
+    executor.connection_id = rng.randint(8, 48)
     results: list[QueryResult] = []
 
     # A. DATABASE DESIGN & INITIALIZATION
@@ -777,6 +787,7 @@ def run_pipeline(
         domain_name=domain["display_name"],
         database_name=db_name,
         seed=seed,
+        seed_key=effective_seed_key,
         connection_id=executor.connection_id,
         results=results,
         table_data=table_data,

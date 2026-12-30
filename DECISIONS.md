@@ -21,3 +21,7 @@
 ## 2026-12-30 — No Localhost / Default Credential Fallbacks on `main`
 - **Decision:** Keep local dev defaults (`localhost`, `3306`, `root`, `rootpass`) in `app/sql_executor.py` and `docker-compose.yml` on `dev` only. During `promote-to-main`, strip `docker-compose.yml`, rewrite `app/sql_executor.py` on `main` to require `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, and `MYSQL_PASSWORD` (raising `RuntimeError` if missing), compile-check, and fail promotion if `localhost`, `rootpass`, or `127.0.0.1` appears anywhere in `app/`.
 - **Why:** Local development stays zero-friction on Omkar's device while production `main` fails loudly and securely instead of silently falling back to `localhost` or default credentials.
+
+## 2026-12-30 — Seed-Only Deterministic Randomization (SHA-256)
+- **Decision:** Replace `hash(name|roll|class|timestamp)` with `SHA-256(seed_key)` so only the customizable `seed` controls domain selection (50 domains), mock data, and connection ID.
+- **Why:** Python's built-in `hash()` is randomized per process and timestamps prevented replication. SHA-256 guarantees identical seeds produce identical outputs across restarts while fresh random seeds default on every page load for uniqueness.
