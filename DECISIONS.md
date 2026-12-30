@@ -45,3 +45,7 @@
 ## 2026-12-30 — Full UX Polish & Removing Runtime Tailwind CDN
 - **Decision:** Replace `cdn.tailwindcss.com` with a standalone Warm Ivory & Forest Sage CSS file (`app/static/styles.css` mounted at `/static`), tuck Seed/Domain inside a collapsible **Customize** disclosure, move Custom Schema editing into a wide `<dialog>` with plain-English types, visual FK dropdowns, and an unsaved-draft guard, add a post-download receipt state, and preview the PDF/ER outputs inside **How it works**.
 - **Why:** Follows `coding-with-omkar` §5 (uncluttered primary screen, plain-English controls, draft guards) and eliminates runtime JS CSS compilation on slow campus/mobile networks.
+
+## 2026-12-30 — Client-Side ZIP Splitting (No Extra Server Runs)
+- **Decision:** Let users choose **Single ZIP archive (.zip)** or **Two separate files (.pdf + .svg)** entirely client-side via `DataView` + `DecompressionStream("deflate-raw")`, and offer one-click **Download PDF / ER SVG / ZIP** buttons on the Receipt screen.
+- **Why:** Keeps low-RAM/CPU hosting untouched—never runs MySQL twice or stores extra artifacts server-side. Falls back cleanly to `.zip` on older browsers.
