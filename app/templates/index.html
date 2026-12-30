@@ -3,80 +3,994 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DBMS Lab Assignment Generator</title>
+    <title>DBMS Assignment 3 Generator</title>
+    <meta name="description" content="Generate unique, terminal-style MySQL lab assignment PDFs and Graphviz ER diagram SVGs from student details.">
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-deep: #060913;
+            --bg-mid: #0c1428;
+            --surface: rgba(15, 23, 42, 0.72);
+            --surface-border: rgba(148, 163, 184, 0.22);
+            --accent: #38bdf8;
+            --accent-2: #818cf8;
+            --accent-3: #2dd4bf;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #f87171;
+            --success: #34d399;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            color-scheme: dark;
+        }
+
+        body {
+            background:
+                radial-gradient(ellipse 80% 55% at 15% 10%, rgba(56, 189, 248, 0.16), transparent 60%),
+                radial-gradient(ellipse 65% 55% at 88% 18%, rgba(129, 140, 248, 0.18), transparent 62%),
+                radial-gradient(ellipse 75% 50% at 50% 95%, rgba(45, 212, 191, 0.11), transparent 60%),
+                linear-gradient(155deg, var(--bg-deep) 0%, var(--bg-mid) 52%, #070b17 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- Ambient 3D Perspective Grid & Floating Orbs --- */
+        .scene-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            perspective: 900px;
+        }
+
+        .grid-floor {
+            position: absolute;
+            left: -30%;
+            right: -30%;
+            bottom: -18%;
+            height: 62vh;
+            background-image:
+                linear-gradient(to right, rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(129, 140, 248, 0.11) 1px, transparent 1px);
+            background-size: 56px 56px;
+            transform: rotateX(68deg);
+            transform-origin: center bottom;
+            mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 92%);
+            -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 92%);
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(55px);
+            opacity: 0.32;
+            will-change: transform;
+        }
+
+        .orb-1 {
+            width: 340px;
+            height: 340px;
+            top: -80px;
+            left: -60px;
+            background: #0ea5e9;
+        }
+
+        .orb-2 {
+            width: 380px;
+            height: 380px;
+            top: 22%;
+            right: -120px;
+            background: #6366f1;
+        }
+
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            bottom: 4%;
+            left: 28%;
+            background: #14b8a6;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            body:not(.motion-paused) .grid-floor {
+                animation: grid-drift 18s linear infinite;
+            }
+            body:not(.motion-paused) .orb-1 {
+                animation: float-orb-a 16s ease-in-out infinite alternate;
+            }
+            body:not(.motion-paused) .orb-2 {
+                animation: float-orb-b 20s ease-in-out infinite alternate;
+            }
+            body:not(.motion-paused) .orb-3 {
+                animation: float-orb-c 18s ease-in-out infinite alternate;
+            }
+        }
+
+        @keyframes grid-drift {
+            from { background-position: 0 0; }
+            to { background-position: 0 56px; }
+        }
+
+        @keyframes float-orb-a {
+            from { transform: translate3d(0, 0, 0) scale(1); }
+            to { transform: translate3d(60px, 36px, 0) scale(1.1); }
+        }
+
+        @keyframes float-orb-b {
+            from { transform: translate3d(0, 0, 0) scale(1.05); }
+            to { transform: translate3d(-50px, 44px, 0) scale(0.95); }
+        }
+
+        @keyframes float-orb-c {
+            from { transform: translate3d(0, 0, 0) scale(0.95); }
+            to { transform: translate3d(45px, -30px, 0) scale(1.08); }
+        }
+
+        /* --- 3D Hero Database Cube Emblem --- */
+        .cube-stage {
+            width: 52px;
+            height: 52px;
+            perspective: 260px;
+            flex-shrink: 0;
+        }
+
+        .cube-3d {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(-24deg) rotateY(32deg);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            body:not(.motion-paused) .cube-3d {
+                animation: cube-spin 14s linear infinite;
+            }
+        }
+
+        @keyframes cube-spin {
+            0% { transform: rotateX(-22deg) rotateY(0deg); }
+            50% { transform: rotateX(18deg) rotateY(180deg); }
+            100% { transform: rotateX(-22deg) rotateY(360deg); }
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            top: 9px;
+            left: 9px;
+            border: 1px solid rgba(56, 189, 248, 0.72);
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(129, 140, 248, 0.16));
+            border-radius: 6px;
+            display: grid;
+            place-items: center;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #e0f2fe;
+            box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.18);
+            backface-visibility: visible;
+        }
+
+        .face-front  { transform: translateZ(17px); }
+        .face-back   { transform: rotateY(180deg) translateZ(17px); }
+        .face-right  { transform: rotateY(90deg) translateZ(17px); }
+        .face-left   { transform: rotateY(-90deg) translateZ(17px); }
+        .face-top    { transform: rotateX(90deg) translateZ(17px); }
+        .face-bottom { transform: rotateX(-90deg) translateZ(17px); }
+
+        /* --- 3D Interactive Tilt Card --- */
+        .tilt-wrapper {
+            perspective: 1200px;
+        }
+
+        .glass-card {
+            background: var(--surface);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--surface-border);
+            box-shadow:
+                0 28px 70px -20px rgba(2, 6, 23, 0.85),
+                0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.18s ease-out, box-shadow 0.25s ease;
+            will-change: transform;
+        }
+
+        .tilt-glare {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            background: radial-gradient(
+                circle 260px at var(--gx, 50%) var(--gy, 50%),
+                rgba(56, 189, 248, 0.16),
+                transparent 68%
+            );
+            z-index: 1;
+        }
+
+        .tilt-card:hover .tilt-glare {
+            opacity: 1;
+        }
+
+        /* --- Entrance Transitions --- */
+        @media (prefers-reduced-motion: no-preference) {
+            body:not(.motion-paused) .reveal {
+                animation: card-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+            body:not(.motion-paused) .reveal-delay-1 { animation-delay: 0.08s; }
+            body:not(.motion-paused) .reveal-delay-2 { animation-delay: 0.16s; }
+            body:not(.motion-paused) .reveal-delay-3 { animation-delay: 0.24s; }
+        }
+
+        @keyframes card-enter {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 22px, -24px) rotateX(6deg);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) rotateX(0deg);
+            }
+        }
+
+        /* --- Pipeline Step Cards with 3D Hover Lift --- */
+        .step-card {
+            background: rgba(15, 23, 42, 0.56);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            body:not(.motion-paused) .step-card:hover {
+                transform: translate3d(0, -4px, 10px) rotateX(3deg);
+                border-color: rgba(56, 189, 248, 0.45);
+                background: rgba(15, 23, 42, 0.8);
+            }
+        }
+
+        /* --- Form Validation (after interaction only) --- */
+        .field-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            background: rgba(2, 6, 23, 0.58);
+            border: 1px solid rgba(148, 163, 184, 0.26);
+            color: #f8fafc;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .field-input::placeholder {
+            color: #64748b;
+        }
+
+        .field-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+            background: rgba(2, 6, 23, 0.78);
+        }
+
+        .error-msg {
+            display: none;
+            color: var(--danger);
+            font-size: 0.8125rem;
+            margin-top: 0.35rem;
+        }
+
+        :is(.field-input:user-invalid, .field-input.user-invalid-fallback) {
+            border-color: rgba(248, 113, 113, 0.85);
+            background: rgba(127, 29, 29, 0.18);
+        }
+
+        :is(.field-input:user-invalid, .field-input.user-invalid-fallback) + .error-msg {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        :is(.field-input:user-valid, .field-input.user-valid-fallback) {
+            border-color: rgba(52, 211, 153, 0.65);
+        }
+
+        /* --- 3D Primary Submit Button --- */
+        .btn-3d {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+            box-shadow:
+                0 6px 0 #1e3a8a,
+                0 14px 28px -8px rgba(14, 165, 233, 0.55);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.2s ease;
+        }
+
+        .btn-3d:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            box-shadow:
+                0 8px 0 #1e3a8a,
+                0 20px 36px -10px rgba(56, 189, 248, 0.65);
+        }
+
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow:
+                0 2px 0 #1e3a8a,
+                0 6px 14px -4px rgba(56, 189, 248, 0.4);
+        }
+
+        .btn-3d:disabled {
+            opacity: 0.78;
+            cursor: wait;
+            transform: translateY(1px);
+            box-shadow: 0 3px 0 #1e3a8a;
+        }
+
+        .btn-3d::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.25) 50%, transparent 75%);
+            transform: translateX(-120%);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            body:not(.motion-paused) .btn-3d:hover:not(:disabled)::after {
+                transform: translateX(120%);
+                transition: transform 0.7s ease;
+            }
+        }
+
+        /* --- Spinner --- */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #ffffff;
+            border-radius: 9999px;
+            display: inline-block;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .spinner {
+                animation: spin 0.75s linear infinite;
+            }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* --- Accessible Accordion (<details> / <summary>) --- */
+        .guide-accordion details {
+            background: rgba(15, 23, 42, 0.54);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 0.85rem;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .guide-accordion details[open] {
+            border-color: rgba(56, 189, 248, 0.42);
+            background: rgba(15, 23, 42, 0.78);
+        }
+
+        .guide-accordion summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.9rem 1rem;
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: #e2e8f0;
+            cursor: pointer;
+            border-radius: 0.85rem;
+        }
+
+        .guide-accordion summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .guide-accordion summary:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .guide-accordion summary::before {
+            content: "";
+            inline-size: 0.95rem;
+            block-size: 0.95rem;
+            flex-shrink: 0;
+            background-color: var(--accent);
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+            rotate: -90deg;
+        }
+
+        .guide-accordion details[open] > summary::before {
+            rotate: 0deg;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            body:not(.motion-paused) .guide-accordion summary::before {
+                transition: rotate 0.22s ease;
+            }
+        }
+
+        .guide-accordion details::details-content {
+            interpolate-size: allow-keywords;
+            overflow: clip;
+            contain: layout;
+        }
+
+        .guide-accordion details:not([open])::details-content {
+            block-size: 0;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            body:not(.motion-paused) .guide-accordion details::details-content {
+                transition: block-size, content-visibility, display;
+                transition-duration: 0.28s;
+                transition-timing-function: ease-in-out;
+                transition-behavior: allow-discrete;
+            }
+        }
+
+        .visually-hidden:where(:not(:focus-within, :active)) {
+            position: absolute !important;
+            clip-path: inset(50%) !important;
+            overflow: hidden !important;
+            width: 1px !important;
+            height: 1px !important;
+            margin: -1px !important;
+            padding: 0 !important;
+            border: 0 !important;
+            white-space: nowrap !important;
+        }
+    </style>
 </head>
-<body class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 min-h-screen flex items-center justify-center p-6">
-    <div class="w-full max-w-lg">
-        <div class="bg-white/10 backdrop-blur-lg rounded-2xl shadow-2xl border border-white/20 p-8">
-            <div class="text-center mb-8">
-                <h1 class="text-3xl font-bold text-white mb-2">DBMS Assignment 3 Generator</h1>
-                <p class="text-slate-300 text-sm">
-                    Deterministic Local Compilation Pipeline — generates unique SQL lab PDFs and ER diagrams
-                </p>
-            </div>
-
-            {% if error %}
-            <div class="mb-6 p-4 bg-red-500/20 border border-red-400/50 rounded-lg text-red-200 text-sm">
-                {{ error }}
-            </div>
-            {% endif %}
-
-            <form method="POST" action="/generate" class="space-y-5">
-                <div>
-                    <label for="student_name" class="block text-sm font-medium text-slate-200 mb-1">
-                        Student Name
-                    </label>
-                    <input
-                        type="text"
-                        id="student_name"
-                        name="student_name"
-                        required
-                        placeholder="Enter full name"
-                        class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
-                    />
-                </div>
-
-                <div>
-                    <label for="roll_number" class="block text-sm font-medium text-slate-200 mb-1">
-                        Roll Number
-                    </label>
-                    <input
-                        type="text"
-                        id="roll_number"
-                        name="roll_number"
-                        required
-                        placeholder="e.g. CS2024001"
-                        class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
-                    />
-                </div>
-
-                <div>
-                    <label for="student_class" class="block text-sm font-medium text-slate-200 mb-1">
-                        Class
-                    </label>
-                    <input
-                        type="text"
-                        id="student_class"
-                        name="student_class"
-                        required
-                        placeholder="e.g. B.Tech CSE III Year"
-                        class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
-                    />
-                </div>
-
-                <button
-                    type="submit"
-                    class="w-full py-3 px-6 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-lg transition-colors duration-200 shadow-lg hover:shadow-blue-500/25"
-                >
-                    Generate Lab Assignment
-                </button>
-            </form>
-
-            <p class="mt-6 text-center text-slate-400 text-xs">
-                30 database domains · 18 SQL tasks · PDF + SVG ER diagram
-            </p>
-        </div>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-100">
+    <!-- Ambient 3D Background Scene -->
+    <div class="scene-bg" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="grid-floor"></div>
     </div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-5 py-8 sm:px-8 sm:py-10">
+        <!-- Top Header -->
+        <header class="flex flex-wrap items-center justify-between gap-4 mb-10 reveal">
+            <div class="flex items-center gap-4">
+                <div class="cube-stage" aria-hidden="true">
+                    <div class="cube-3d">
+                        <div class="cube-face face-front">SQL</div>
+                        <div class="cube-face face-back">ER</div>
+                        <div class="cube-face face-right">DDL</div>
+                        <div class="cube-face face-left">DML</div>
+                        <div class="cube-face face-top">DB</div>
+                        <div class="cube-face face-bottom">PDF</div>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-sky-400">MySQL Lab Pipeline</p>
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                        DBMS Assignment 3 Generator
+                    </h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <a
+                    href="#guide"
+                    class="text-xs sm:text-sm font-medium text-slate-300 hover:text-white px-3.5 py-2 rounded-lg border border-slate-700/80 bg-slate-900/50 hover:border-sky-400/50 transition-colors"
+                >
+                    Quick Guide
+                </a>
+                <button
+                    type="button"
+                    id="motion-toggle"
+                    class="text-xs sm:text-sm font-medium text-slate-300 hover:text-white px-3.5 py-2 rounded-lg border border-slate-700/80 bg-slate-900/50 hover:border-sky-400/50 transition-colors flex items-center gap-2"
+                >
+                    <span id="motion-dot" class="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
+                    <span id="motion-label">Pause 3D Motion</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Split Layout -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Left Column: Interactive 3D Form Card -->
+            <section class="lg:col-span-5 tilt-wrapper reveal reveal-delay-1" aria-labelledby="form-heading">
+                <div id="tilt-card" class="glass-card tilt-card rounded-2xl p-7 sm:p-8">
+                    <div class="tilt-glare" aria-hidden="true"></div>
+
+                    <div class="relative z-10">
+                        <div class="mb-6">
+                            <h2 id="form-heading" class="text-xl font-semibold text-white mb-1.5">
+                                Generate Your Assignment
+                            </h2>
+                            <p class="text-slate-300 text-sm leading-relaxed">
+                                Enter your student details below to build a unique MySQL lab PDF and ER diagram SVG, bundled as a ZIP download.
+                            </p>
+                        </div>
+
+                        <!-- Server Error Banner -->
+                        <div
+                            id="server-error"
+                            role="alert"
+                            class="mb-5 p-4 bg-red-500/15 border border-red-400/50 rounded-xl text-red-200 text-sm {% if not error %}hidden{% endif %}"
+                        >
+                            {% if error %}{{ error }}{% endif %}
+                        </div>
+
+                        <!-- Client Success Feedback -->
+                        <div
+                            id="success-banner"
+                            role="status"
+                            class="mb-5 p-4 bg-emerald-500/15 border border-emerald-400/50 rounded-xl text-emerald-100 text-sm hidden"
+                        ></div>
+
+                        <form id="generate-form" method="POST" action="/generate" class="space-y-5" novalidate>
+                            <div>
+                                <label for="student_name" class="block text-sm font-medium text-slate-200 mb-1">
+                                    Student Name
+                                </label>
+                                <span id="name-hint" class="block text-xs text-slate-400 mb-1.5">
+                                    Appears on the PDF header and seeds your unique database domain.
+                                </span>
+                                <input
+                                    type="text"
+                                    id="student_name"
+                                    name="student_name"
+                                    required
+                                    minlength="2"
+                                    autocomplete="name"
+                                    placeholder="e.g. Aarav Kulkarni"
+                                    aria-describedby="name-hint"
+                                    data-error="name-error"
+                                    class="field-input"
+                                />
+                                <div id="name-error" class="error-msg">
+                                    <span role="img" aria-label="Error">!</span> Please enter your full name (at least 2 characters).
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="roll_number" class="block text-sm font-medium text-slate-200 mb-1">
+                                    Roll Number
+                                </label>
+                                <span id="roll-hint" class="block text-xs text-slate-400 mb-1.5">
+                                    Used for the downloaded ZIP, PDF, and SVG filenames.
+                                </span>
+                                <input
+                                    type="text"
+                                    id="roll_number"
+                                    name="roll_number"
+                                    required
+                                    pattern="[A-Za-z0-9][A-Za-z0-9_\-\s]{1,24}"
+                                    placeholder="e.g. CS2024001"
+                                    aria-describedby="roll-hint"
+                                    data-error="roll-error"
+                                    class="field-input"
+                                />
+                                <div id="roll-error" class="error-msg">
+                                    <span role="img" aria-label="Error">!</span> Use 2–25 letters, numbers, spaces, hyphens, or underscores.
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="student_class" class="block text-sm font-medium text-slate-200 mb-1">
+                                    Class / Division
+                                </label>
+                                <span id="class-hint" class="block text-xs text-slate-400 mb-1.5">
+                                    Example: B.Tech CSE III Year or TE-Comp A.
+                                </span>
+                                <input
+                                    type="text"
+                                    id="student_class"
+                                    name="student_class"
+                                    required
+                                    minlength="2"
+                                    placeholder="e.g. B.Tech CSE III Year"
+                                    aria-describedby="class-hint"
+                                    data-error="class-error"
+                                    class="field-input"
+                                />
+                                <div id="class-error" class="error-msg">
+                                    <span role="img" aria-label="Error">!</span> Please enter your class or division.
+                                </div>
+                            </div>
+
+                            <button
+                                type="submit"
+                                id="submit-btn"
+                                class="btn-3d w-full py-3.5 px-6 text-white font-semibold rounded-xl flex items-center justify-center gap-2.5 cursor-pointer"
+                            >
+                                <span id="btn-spinner" class="spinner hidden" aria-hidden="true"></span>
+                                <span id="btn-text">Generate Lab Assignment</span>
+                            </button>
+
+                            <!-- Live Generation Stage Indicator -->
+                            <div id="stage-bar" class="hidden pt-1">
+                                <div class="flex items-center justify-between text-xs text-sky-300 mb-1.5">
+                                    <span id="stage-label">Connecting to MySQL pipeline...</span>
+                                    <span id="stage-pct">25%</span>
+                                </div>
+                                <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                                    <div id="stage-fill" class="h-full w-1/4 bg-gradient-to-r from-sky-400 via-indigo-400 to-teal-300 transition-all duration-500"></div>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Compact Stats Strip -->
+                        <div class="mt-7 pt-5 border-t border-slate-700/60 grid grid-cols-3 gap-3 text-center">
+                            <div class="rounded-xl bg-slate-950/45 border border-slate-800/80 py-2.5 px-2">
+                                <div class="text-lg font-bold text-sky-300">30</div>
+                                <div class="text-[11px] text-slate-400">DB Domains</div>
+                            </div>
+                            <div class="rounded-xl bg-slate-950/45 border border-slate-800/80 py-2.5 px-2">
+                                <div class="text-lg font-bold text-indigo-300">18</div>
+                                <div class="text-[11px] text-slate-400">SQL Tasks</div>
+                            </div>
+                            <div class="rounded-xl bg-slate-950/45 border border-slate-800/80 py-2.5 px-2">
+                                <div class="text-lg font-bold text-teal-300">ZIP</div>
+                                <div class="text-[11px] text-slate-400">PDF + ER SVG</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Visual Guide & Interactive FAQ -->
+            <section id="guide" class="lg:col-span-7 space-y-6 reveal reveal-delay-2" aria-labelledby="guide-heading">
+                <!-- 4-Step Pipeline Timeline -->
+                <div class="glass-card rounded-2xl p-6 sm:p-7">
+                    <h2 id="guide-heading" class="text-lg font-semibold text-white mb-1">
+                        How It Works
+                    </h2>
+                    <p class="text-sm text-slate-400 mb-5">
+                        Every submission runs a fresh, deterministic MySQL build—no manual setup required.
+                    </p>
+
+                    <ol class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 tilt-wrapper">
+                        <li class="step-card rounded-xl p-4">
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold grid place-items-center border border-sky-400/30">1</span>
+                                <span class="font-semibold text-sm text-white">Seed &amp; Domain Selection</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Your name, roll number, and class deterministically pick 1 of 30 schemas (University, Banking, Healthcare, etc.).
+                            </p>
+                        </li>
+                        <li class="step-card rounded-xl p-4">
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <span class="w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-bold grid place-items-center border border-indigo-400/30">2</span>
+                                <span class="font-semibold text-sm text-white">Fresh MySQL Execution</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Creates a clean database with 4 linked tables + a dummy table, populates 10+ realistic rows, and executes all 18 SQL tasks.
+                            </p>
+                        </li>
+                        <li class="step-card rounded-xl p-4">
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <span class="w-6 h-6 rounded-lg bg-teal-500/20 text-teal-300 text-xs font-bold grid place-items-center border border-teal-400/30">3</span>
+                                <span class="font-semibold text-sm text-white">PDF &amp; ER Rendering</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Formats real terminal-style MySQL output into an A4 Courier PDF and draws a crisp Graphviz ER diagram SVG.
+                            </p>
+                        </li>
+                        <li class="step-card rounded-xl p-4">
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold grid place-items-center border border-emerald-400/30">4</span>
+                                <span class="font-semibold text-sm text-white">Instant ZIP Download</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Bundles both files into <code class="text-sky-300">&lt;roll&gt;_lab_assignment.zip</code> ready to print or submit.
+                            </p>
+                        </li>
+                    </ol>
+                </div>
+
+                <!-- Interactive Guide Accordion -->
+                <div class="guide-accordion space-y-2.5 reveal reveal-delay-3" aria-label="Assignment Generator Guide">
+                    <details open>
+                        <summary>What is inside the downloaded ZIP file?</summary>
+                        <div class="px-4 pb-4 pt-1 text-sm text-slate-300">
+                            <pre class="bg-slate-950/75 border border-slate-800 rounded-lg p-3.5 text-xs text-sky-200 overflow-x-auto leading-relaxed"><code>&lt;roll-number&gt;_lab_assignment.zip
+├── &lt;roll-number&gt;_mysql_lab.pdf   # Paginated MySQL CLI session
+└── &lt;roll-number&gt;_er_diagram.svg  # Scalable ER diagram (4 main tables)</code></pre>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary>Which 18 SQL tasks are executed?</summary>
+                        <div class="px-4 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs text-slate-300">
+                            <div><span class="text-sky-400 font-semibold">01–04:</span> CREATE, INSERT, ALTER, DROP</div>
+                            <div><span class="text-sky-400 font-semibold">05–06:</span> CRUD &amp; INDEX creation/drop</div>
+                            <div><span class="text-sky-400 font-semibold">07–09:</span> Relational ops, AND/OR/NOT, LIKE</div>
+                            <div><span class="text-sky-400 font-semibold">10–12:</span> Arithmetic, Aggregates, GROUP BY / HAVING</div>
+                            <div><span class="text-sky-400 font-semibold">13–15:</span> Set ops, IN / NOT IN, Subqueries</div>
+                            <div><span class="text-sky-400 font-semibold">16–18:</span> Views DDL, View DML, ORDER BY</div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary>Will re-running with the same details give the same result?</summary>
+                        <div class="px-4 pb-4 pt-1 text-sm text-slate-300 leading-relaxed">
+                            Yes. The generator derives a deterministic seed from your student details, so entering the exact same name, roll number, and class reproduces the same database domain and sample records every time.
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary>Tips if generation takes a moment or shows an error</summary>
+                        <div class="px-4 pb-4 pt-1 text-sm text-slate-300 leading-relaxed space-y-1.5">
+                            <p>• Generation usually completes in <strong>2–6 seconds</strong> while MySQL executes all 18 tasks and renders the PDF and SVG.</p>
+                            <p>• Special characters in your roll number are automatically sanitized to underscores for cross-platform filenames.</p>
+                            <p>• If a server error appears, double-check your inputs and try again—no partial files are saved.</p>
+                        </div>
+                    </details>
+                </div>
+            </section>
+        </main>
+
+        <footer class="mt-10 pt-5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span>DBMS Assignment 3 Generator · FastAPI · MySQL 8.0 · FPDF2 · Graphviz</span>
+            <span>Deterministic student-seeded compilation pipeline</span>
+        </footer>
+    </div>
+
+    <script>
+        (() => {
+            const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+            // --- 1. Motion Pause / Play Control (WCAG 2.2.2) ---
+            const motionToggle = document.getElementById("motion-toggle");
+            const motionLabel = document.getElementById("motion-label");
+            const motionDot = document.getElementById("motion-dot");
+            let motionPaused = prefersReduced.matches;
+
+            const syncMotionUI = () => {
+                document.body.classList.toggle("motion-paused", motionPaused);
+                motionLabel.textContent = motionPaused ? "Play 3D Motion" : "Pause 3D Motion";
+                motionDot.classList.toggle("bg-emerald-400", !motionPaused);
+                motionDot.classList.toggle("bg-slate-500", motionPaused);
+            };
+            syncMotionUI();
+
+            motionToggle.addEventListener("click", () => {
+                motionPaused = !motionPaused;
+                syncMotionUI();
+            });
+
+            // --- 2. Interactive 3D Tilt & Specular Glare ---
+            const tiltCard = document.getElementById("tilt-card");
+            if (tiltCard) {
+                tiltCard.addEventListener("pointermove", (e) => {
+                    if (motionPaused || e.pointerType !== "mouse") return;
+                    const rect = tiltCard.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width;
+                    const y = (e.clientY - rect.top) / rect.height;
+                    const rotateY = (x - 0.5) * 9;
+                    const rotateX = (0.5 - y) * 9;
+                    tiltCard.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+                    tiltCard.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
+                    tiltCard.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
+                });
+
+                tiltCard.addEventListener("pointerleave", () => {
+                    tiltCard.style.transform = "";
+                });
+            }
+
+            // --- 3. Accessible Validation Sync (:user-invalid + ARIA + polite live region) ---
+            const form = document.getElementById("generate-form");
+            const announcer = document.createElement("div");
+            announcer.setAttribute("aria-live", "polite");
+            announcer.classList.add("visually-hidden");
+            document.body.append(announcer);
+
+            let announceTimer;
+            let announcedField;
+            const flagged = new WeakSet();
+            const announced = new WeakSet();
+            const supportsUserInvalid = CSS.supports("selector(:user-invalid)");
+
+            const linkError = (el, shown) => {
+                const errorId = el.dataset.error;
+                if (!errorId) return;
+                const ids = (el.getAttribute("aria-describedby") || "")
+                    .split(/\s+/)
+                    .filter((id) => id && id !== errorId);
+                if (shown) ids.push(errorId);
+                if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+                else el.removeAttribute("aria-describedby");
+            };
+
+            const spokenText = (node) => {
+                const copy = node.cloneNode(true);
+                copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+                copy.querySelectorAll('[role="img"][aria-label]').forEach((n) =>
+                    n.replaceWith(`${n.getAttribute("aria-label")}: `)
+                );
+                return copy.textContent.replace(/\s+/g, " ").trim();
+            };
+
+            const announceError = (el) => {
+                const error = document.getElementById(el.dataset.error);
+                if (!error) return;
+                const label = el.labels?.[0] ? `${spokenText(el.labels[0])}: ` : "";
+                clearTimeout(announceTimer);
+                announcer.textContent = "";
+                announcedField = el;
+                announceTimer = setTimeout(() => {
+                    announcer.textContent = label + spokenText(error);
+                }, 400);
+            };
+
+            const syncAria = (el, announce = false, forceCheck = false) => {
+                if (!el.matches?.("input, select, textarea")) return;
+                const invalid = supportsUserInvalid
+                    ? (el.matches(":user-invalid") || (forceCheck && !el.validity.valid))
+                    : (forceCheck && !el.validity.valid);
+
+                if (!supportsUserInvalid && forceCheck) {
+                    el.classList.toggle("user-invalid-fallback", !el.validity.valid);
+                    el.classList.toggle("user-valid-fallback", el.validity.valid);
+                }
+
+                if (invalid) {
+                    if (announce && !announced.has(el)) {
+                        announceError(el);
+                        announced.add(el);
+                    }
+                    el.setAttribute("aria-invalid", "true");
+                    linkError(el, true);
+                    flagged.add(el);
+                } else if (flagged.has(el) || el.getAttribute("aria-invalid") !== "true") {
+                    el.setAttribute("aria-invalid", "false");
+                    linkError(el, false);
+                    flagged.delete(el);
+                    announced.delete(el);
+                    if (announcedField === el) {
+                        clearTimeout(announceTimer);
+                        announcer.textContent = "";
+                    }
+                }
+            };
+
+            form.querySelectorAll("input").forEach((el) => syncAria(el));
+            form.addEventListener("blur", (e) => syncAria(e.target, true, !supportsUserInvalid), true);
+            form.addEventListener("input", (e) => {
+                if (e.target.hasAttribute("aria-invalid")) syncAria(e.target, false, !supportsUserInvalid);
+            });
+
+            // --- 4. Animated Submit Flow with Blob Download & Progress ---
+            const submitBtn = document.getElementById("submit-btn");
+            const btnSpinner = document.getElementById("btn-spinner");
+            const btnText = document.getElementById("btn-text");
+            const serverError = document.getElementById("server-error");
+            const successBanner = document.getElementById("success-banner");
+            const stageBar = document.getElementById("stage-bar");
+            const stageLabel = document.getElementById("stage-label");
+            const stagePct = document.getElementById("stage-pct");
+            const stageFill = document.getElementById("stage-fill");
+
+            const stages = [
+                { pct: "22%", text: "Creating fresh MySQL database..." },
+                { pct: "48%", text: "Running 18 sequential SQL tasks..." },
+                { pct: "74%", text: "Rendering terminal-style PDF..." },
+                { pct: "90%", text: "Drawing Graphviz ER diagram SVG..." },
+            ];
+
+            let stageTimer;
+
+            const setLoading = (loading) => {
+                submitBtn.disabled = loading;
+                btnSpinner.classList.toggle("hidden", !loading);
+                btnText.textContent = loading ? "Generating Assignment..." : "Generate Lab Assignment";
+                stageBar.classList.toggle("hidden", !loading);
+
+                if (loading) {
+                    let idx = 0;
+                    stageLabel.textContent = stages[0].text;
+                    stagePct.textContent = stages[0].pct;
+                    stageFill.style.width = stages[0].pct;
+                    stageTimer = setInterval(() => {
+                        idx = Math.min(idx + 1, stages.length - 1);
+                        stageLabel.textContent = stages[idx].text;
+                        stagePct.textContent = stages[idx].pct;
+                        stageFill.style.width = stages[idx].pct;
+                    }, 1100);
+                } else {
+                    clearInterval(stageTimer);
+                }
+            };
+
+            const showError = (msg) => {
+                serverError.textContent = msg;
+                serverError.classList.remove("hidden");
+                successBanner.classList.add("hidden");
+            };
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                serverError.classList.add("hidden");
+                successBanner.classList.add("hidden");
+
+                // Validate all fields first
+                let firstInvalid = null;
+                form.querySelectorAll("input").forEach((input) => {
+                    input.value = input.value.trim();
+                    if (!input.checkValidity()) {
+                        announced.add(input);
+                        syncAria(input, false, true);
+                        if (!firstInvalid) firstInvalid = input;
+                    } else {
+                        syncAria(input, false, !supportsUserInvalid);
+                    }
+                });
+
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                    return;
+                }
+
+                setLoading(true);
+                try {
+                    const response = await fetch("/generate", {
+                        method: "POST",
+                        body: new FormData(form),
+                    });
+
+                    const contentType = response.headers.get("Content-Type") || "";
+                    if (!response.ok || !contentType.includes("application/zip")) {
+                        const html = await response.text();
+                        const doc = new DOMParser().parseFromString(html, "text/html");
+                        const parsedErr = doc.getElementById("server-error")?.textContent?.trim();
+                        throw new Error(parsedErr || `Server returned status ${response.status}`);
+                    }
+
+                    const disposition = response.headers.get("Content-Disposition") || "";
+                    const match = disposition.match(/filename="([^"]+)"/);
+                    const filename = match ? match[1] : "lab_assignment.zip";
+
+                    const blob = await response.blob();
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+                    stageLabel.textContent = "Download started!";
+                    stagePct.textContent = "100%";
+                    stageFill.style.width = "100%";
+
+                    successBanner.textContent = `Ready! Downloaded ${filename} containing your PDF and ER diagram SVG.`;
+                    successBanner.classList.remove("hidden");
+                } catch (err) {
+                    showError(err.message || "Unexpected error while generating assignment.");
+                } finally {
+                    setLoading(false);
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

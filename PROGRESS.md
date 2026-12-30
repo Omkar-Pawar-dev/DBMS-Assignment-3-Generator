@@ -10,7 +10,8 @@
 | 3 | Add `dev`-only handover logs (`PROGRESS.md`, `DECISIONS.md`, `USER_FLOWS.md`) | `docs/handover-logs` -> `dev` | `6266954` (merge `4e0b2fc`) | Markdown audit | Local-only on `dev` (excluded from public `main`) |
 | 4 | Auto-promote production-only files from `origin/dev` to `main` after CI passes | `feat/auto-promote-dev-to-main` -> `dev` | `3682447` (merge `d3b6da9`) | YAML valid; `test-and-merge.ps1` passed | Pushed to `origin/dev` |
 | 5 | Strip local `localhost`/`rootpass` fallbacks & `docker-compose.yml` during promotion to `main` | `fix/strip-prod-fallbacks` -> `dev` | `cac37bb` (merge `a92ad8a`) | YAML valid; patcher dry-run passed | Local on `dev` (awaiting push) |
-| 6 | Remove `--no-cache-dir` in CI so `actions/setup-python` pip cache populates cleanly | `fix/ci-pip-cache` -> `dev` | *pending commit* | YAML valid | Local on `dev` (awaiting explicit push approval) |
+| 6 | Remove `--no-cache-dir` in CI so `actions/setup-python` pip cache populates cleanly | `fix/ci-pip-cache` -> `dev` | `61e56a5` (merge `7c71af9`) | YAML valid | Local on `dev` (awaiting push) |
+| 7 | Upgrade UI/UX with 3D animations, transitions, interactive guide, and accessible form validation | `feat/ui-ux-3d-guide` -> `dev` | *pending commit* | HTML/JS syntax & fallback guard check | Local on `dev` (awaiting explicit push approval) |
 
 ## Standing Policies
 
@@ -59,8 +60,18 @@
   3. Compile `app/sql_executor.py` and fail promotion if `localhost`, `rootpass`, or `127.0.0.1` appears anywhere in `app/`.
 - `dev` keeps the local fallbacks and `docker-compose.yml` untouched so running locally on Omkar's device still works out of the box.
 
-### Step 6 — Fix CI pip cache warning
+### Step 6 — Fix CI pip cache warning (`61e56a5`, merged as `7c71af9`)
 - Removed `--no-cache-dir` from both `pip install` steps in `.github/workflows/ci-cd.yml` so `/home/runner/.cache/pip` is populated and reused by `actions/setup-python@v5` (`cache: "pip"`).
+
+### Step 7 — UI/UX Upgrade with 3D Animations & Guide
+- Redesigned `app/templates/index.html` with:
+  - Ambient 3D perspective grid floor, floating aurora orbs, and spinning 3D SQL/ER/DB cube emblem (`transform`/`opacity` only, wrapped in `@media (prefers-reduced-motion: no-preference)`).
+  - Visible **Pause/Play 3D Motion** toggle in the header (WCAG 2.2.2) defaulting to paused when reduced motion is preferred.
+  - Pointer-tracking 3D tilt form card with specular glare, tactile 3D submit button, entrance transitions, and 3D hover lift on guide step cards.
+  - Accessible post-interaction form validation (`:user-invalid` / `:user-valid`, hints above inputs, synced `aria-invalid` + `aria-describedby` + polite live announcer).
+  - `fetch("/generate")` blob download flow with animated stage progress bar and inline success/error banners.
+  - Split-column guide featuring a 4-step pipeline timeline and smooth native `<details>`/`<summary>` accordion (ZIP structure, 18 SQL tasks, determinism, tips).
+- Updated `USER_FLOWS.md` to match the new UI/UX flows.
 
 ## Future Evolution Agenda
 
