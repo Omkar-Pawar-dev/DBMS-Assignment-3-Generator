@@ -83,6 +83,11 @@
                         </div>
 
                         <div class="receipt-actions">
+                            <button type="button" id="receipt-dl-pdf" class="btn-secondary hidden">Download PDF</button>
+                            <button type="button" id="receipt-dl-svg" class="btn-secondary hidden">Download ER SVG</button>
+                            <button type="button" id="receipt-dl-zip" class="btn-secondary hidden">Download ZIP</button>
+                        </div>
+                        <div class="receipt-actions" style="margin-top:0.5rem;">
                             <button type="button" id="receipt-copy-seed" class="btn-secondary">Copy seed</button>
                             <button type="button" id="generate-another" class="btn-primary btn-inline">Generate another</button>
                         </div>
@@ -205,6 +210,17 @@
                                             </div>
                                             <p id="domain-hint" class="hint">
                                                 Picks 1 of {{ domains|length }} domains deterministically from your seed.
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <label for="download_format" class="field-label">Download format</label>
+                                            <select id="download_format" class="field field-sm">
+                                                <option value="zip">Single ZIP archive (.zip)</option>
+                                                <option value="separate">Two separate files (.pdf + .svg)</option>
+                                            </select>
+                                            <p class="hint">
+                                                Extracted right in your browser — no extra server load.
                                             </p>
                                         </div>
                                     </div>
@@ -484,18 +500,19 @@
             const updateConfigChip = () => {
                 const s = seedInput.value.trim() || "auto";
                 chipSeed.textContent = s.length > 10 ? s.slice(0, 10) + "…" : s;
+                const fmtSuffix = document.getElementById("download_format")?.value === "separate" ? " · PDF+SVG" : "";
                 if (domainSelect.value === "__custom__") {
                     const customTitle = hiddenSchemaName.value.trim() || "Custom schema";
-                    chipDomain.textContent = customTitle;
+                    chipDomain.textContent = customTitle + fmtSuffix;
                     domainHint.textContent = "Using your custom schema. Click Edit schema to modify.";
                     openSchemaBtn.classList.remove("hidden");
                 } else if (domainSelect.value) {
                     const text = domainSelect.options[domainSelect.selectedIndex]?.text || "Selected domain";
-                    chipDomain.textContent = text;
+                    chipDomain.textContent = text + fmtSuffix;
                     domainHint.textContent = `Fixed to ${text} with seed-generated sample rows.`;
                     openSchemaBtn.classList.add("hidden");
                 } else {
-                    chipDomain.textContent = "Random domain";
+                    chipDomain.textContent = "Random domain" + fmtSuffix;
                     domainHint.textContent = `Picks 1 of ${domainSelect.options.length - 2} domains deterministically from your seed.`;
                     openSchemaBtn.classList.add("hidden");
                 }
@@ -505,6 +522,7 @@
             updateConfigChip();
 
             seedInput.addEventListener("input", updateConfigChip);
+            document.getElementById("download_format").addEventListener("change", updateConfigChip);
             document.getElementById("randomize-seed").addEventListener("click", () => {
                 seedInput.value = makeRandomSeed();
                 seedInput.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1063,10 +1081,90 @@ CREATE TABLE stays (
             };
 
             let lastSeed = "";
+            let lastDownloads = { zip: null, pdf: null, svg: null };
+
+            const triggerBlobDownload = (blob, filename) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+            };
+
+            // Zero-dependency client-side ZIP reader (supports STORED & DEFLATE)
+            const extractZipFiles = async (zipBlob) => {
+                const buf = await zipBlob.arrayBuffer();
+                const view = new DataView(buf);
+                const bytes = new Uint8Array(buf);
+                const decoder = new TextDecoder("utf-8");
+
+                // Find End of Central Directory (EOCD) signature 0x06054b50
+                let eocd = -1;
+                for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+                    if (view.getUint32(i, true) === 0x06054b50) {
+                        eocd = i;
+                        break;
+                    }
+                }
+                if (eocd === -1) return [];
+
+                const cdCount = view.getUint16(eocd + 10, true);
+                let cdOffset = view.getUint32(eocd + 16, true);
+                const files = [];
+
+                for (let i = 0; i < cdCount; i++) {
+                    if (view.getUint32(cdOffset, true) !== 0x02014b50) break;
+                    const method = view.getUint16(cdOffset + 10, true);
+                    const compSize = view.getUint32(cdOffset + 20, true);
+                    const nameLen = view.getUint16(cdOffset + 28, true);
+                    const extraLen = view.getUint16(cdOffset + 30, true);
+                    const commentLen = view.getUint16(cdOffset + 32, true);
+                    const localOffset = view.getUint32(cdOffset + 42, true);
+                    const name = decoder.decode(bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
+                    cdOffset += 46 + nameLen + extraLen + commentLen;
+
+                    if (view.getUint32(localOffset, true) !== 0x04034b50) continue;
+                    const localNameLen = view.getUint16(localOffset + 26, true);
+                    const localExtraLen = view.getUint16(localOffset + 28, true);
+                    const dataStart = localOffset + 30 + localNameLen + localExtraLen;
+                    const raw = bytes.subarray(dataStart, dataStart + compSize);
+
+                    let content;
+                    if (method === 0) {
+                        content = raw;
+                    } else if (method === 8 && typeof DecompressionStream !== "undefined") {
+                        const ds = new DecompressionStream("deflate-raw");
+                        const stream = new Blob([raw]).stream().pipeThrough(ds);
+                        content = new Uint8Array(await new Response(stream).arrayBuffer());
+                    } else {
+                        return [];
+                    }
+
+                    const mime = name.endsWith(".pdf")
+                        ? "application/pdf"
+                        : name.endsWith(".svg")
+                            ? "image/svg+xml"
+                            : "application/octet-stream";
+                    files.push({ name, blob: new Blob([content], { type: mime }) });
+                }
+                return files;
+            };
+
+            const dlPdfBtn = document.getElementById("receipt-dl-pdf");
+            const dlSvgBtn = document.getElementById("receipt-dl-svg");
+            const dlZipBtn = document.getElementById("receipt-dl-zip");
+            dlPdfBtn.addEventListener("click", () => lastDownloads.pdf && triggerBlobDownload(lastDownloads.pdf.blob, lastDownloads.pdf.name));
+            dlSvgBtn.addEventListener("click", () => lastDownloads.svg && triggerBlobDownload(lastDownloads.svg.blob, lastDownloads.svg.name));
+            dlZipBtn.addEventListener("click", () => lastDownloads.zip && triggerBlobDownload(lastDownloads.zip.blob, lastDownloads.zip.name));
+
             document.getElementById("receipt-copy-seed").addEventListener("click", (e) => {
                 copyText(lastSeed || seedInput.value.trim(), e.currentTarget);
             });
             document.getElementById("generate-another").addEventListener("click", () => {
+                lastDownloads = { zip: null, pdf: null, svg: null };
                 receiptPanel.classList.add("hidden");
                 form.classList.remove("hidden");
                 seedInput.value = makeRandomSeed();
@@ -1119,19 +1217,39 @@ CREATE TABLE stays (
                     const waitedSec = parseFloat(res.headers.get("X-Queue-Wait-Seconds") || "0");
                     const saveStatus = res.headers.get("X-Schema-Save-Status") || "";
 
-                    const url = URL.createObjectURL(await res.blob());
-                    const a = document.createElement("a");
-                    a.href = url;
-                    a.download = filename;
-                    document.body.appendChild(a);
-                    a.click();
-                    a.remove();
-                    setTimeout(() => URL.revokeObjectURL(url), 4000);
+                    const zipBlob = await res.blob();
+                    let extracted = [];
+                    try {
+                        extracted = await extractZipFiles(zipBlob);
+                    } catch {
+                        extracted = [];
+                    }
+                    const pdfEntry = extracted.find((f) => f.name.endsWith(".pdf")) || null;
+                    const svgEntry = extracted.find((f) => f.name.endsWith(".svg")) || null;
+                    lastDownloads = {
+                        zip: { blob: zipBlob, name: filename },
+                        pdf: pdfEntry,
+                        svg: svgEntry,
+                    };
+
+                    const wantSeparate = document.getElementById("download_format").value === "separate";
+                    let displayFileLabel = filename;
+                    if (wantSeparate && pdfEntry && svgEntry) {
+                        triggerBlobDownload(pdfEntry.blob, pdfEntry.name);
+                        setTimeout(() => triggerBlobDownload(svgEntry.blob, svgEntry.name), 250);
+                        displayFileLabel = `${pdfEntry.name} + ${svgEntry.name}`;
+                    } else {
+                        triggerBlobDownload(zipBlob, filename);
+                    }
+
+                    dlPdfBtn.classList.toggle("hidden", !pdfEntry);
+                    dlSvgBtn.classList.toggle("hidden", !svgEntry);
+                    dlZipBtn.classList.remove("hidden");
 
                     pFill.style.width = "100%";
                     lastSeed = usedSeed;
 
-                    document.getElementById("receipt-file").textContent = filename;
+                    document.getElementById("receipt-file").textContent = displayFileLabel;
                     document.getElementById("receipt-domain").textContent = usedDomain.replace(/_/g, " ");
                     document.getElementById("receipt-seed").textContent = usedSeed;
 

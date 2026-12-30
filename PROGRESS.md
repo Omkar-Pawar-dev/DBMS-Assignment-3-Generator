@@ -20,7 +20,8 @@
 | 13 | Light-theme landing page redesign (Warm Ivory & Forest Sage editorial hero + floating white card) | `fix/light-ivory-theme` -> `dev` | `23ff312` (merge `929cd9c`) | `node --check`, Jinja render check, ID/fallback check | Local on `dev` (awaiting push approval) |
 | 14 | Refresh `README.md` with updated features, 50 JSON domains, custom schemas, seed-only randomization, CI/CD, and Railway env vars | `docs/readme-refresh` -> `dev` | `8e2a617` (merge `24f768e`) | Markdown link/content audit | Local on `dev` (awaiting push approval) |
 | 15 | Add in-process FIFO generation queue (`MAX_CONCURRENT_JOBS=1`) + `GET /queue/status` + live UI queue position | `feat/generation-queue` -> `dev` | `5000b9c` (merge `042d41b`) | `compileall`, FIFO/overflow/cancel async tests, `node --check`, fallback scan | Pushed to `origin/dev` |
-| 16 | Full UX polish: standalone CSS (no Tailwind CDN), streamlined card + collapsible customize panel, Copy Seed, live idle queue status, post-download receipt, roomy custom schema `<dialog>` with plain-English builder/FK picker/draft guard, and PDF/ER preview in guide modal | `feat/ux-polish-complete` -> `dev` | *pending commit* | `compileall`, `python -m app.domains` (51/51), `node --check`, CSS brace check, Jinja render, fallback scan | Local on `dev` (awaiting push approval) |
+| 16 | Full UX polish: standalone CSS (no Tailwind CDN), streamlined card + collapsible customize panel, Copy Seed, live idle queue status, post-download receipt, roomy custom schema `<dialog>` with plain-English builder/FK picker/draft guard, and PDF/ER preview in guide modal | `feat/ux-polish-complete` -> `dev` | `bbe24c3` (merge `2e0139f`) | `compileall`, `python -m app.domains` (51/51), `node --check`, CSS brace check, Jinja render, fallback scan | Local on `dev` (awaiting push approval) |
+| 17 | Add client-side option to download as single `.zip` or two individual files (`.pdf` + `.svg`) + receipt download buttons | `feat/download-zip-or-individual` -> `dev` | *pending commit* | `node --check`, real Python `ZIP_DEFLATED` extraction test via Node, Jinja render | Local on `dev` (awaiting push approval) |
 
 ## Standing Policies
 
@@ -128,12 +129,17 @@
 - Documented the optional queue env vars in `README.md` and updated `USER_FLOWS.md` and `DECISIONS.md`.
 - **Pushed:** `042d41b` -> `origin/dev`.
 
-### Step 16 — Full UX Polish & Standalone Stylesheet
+### Step 16 — Full UX Polish & Standalone Stylesheet (`bbe24c3`, merged as `2e0139f`)
 - Mounted `/static` in `app/main.py` and extracted a standalone Warm Ivory & Forest Sage stylesheet (`app/static/styles.css`), removing the runtime `cdn.tailwindcss.com` Play compiler for faster first loads.
 - Streamlined the primary card to Student Name, Roll Number, Class + compact active config bar (`Seed: … · Random domain`) with smooth CSS `grid-template-rows` **Customize** disclosure.
 - Added one-click **Copy seed**, live idle queue status footer pill (`Ready · ~4s generation` / `N waiting`), and a crisp **post-download Receipt** view (`file`, `domain`, `seed`, optional wait/save status, **Copy seed**, **Generate another**).
 - Moved the Custom Schema editor into a roomy wide `<dialog>` modal with **Builder | JSON | SQL** tabs, plain-English column type dropdowns, visual **Links to** FK pickers, and an unsaved-draft guard banner (**Keep editing / Discard**).
 - Added a compact **Terminal PDF + ER Diagram SVG preview** strip inside the **How it works** guide modal.
+
+### Step 17 — Download as ZIP or Two Individual Files
+- Added a **Download format** selector (`Single ZIP archive (.zip)` / `Two separate files (.pdf + .svg)`) inside the **Customize** disclosure in `app/templates/index.html` (and shows `· PDF+SVG` in the active config summary chip).
+- Implemented a zero-dependency client-side ZIP extractor (`extractZipFiles`) using `DataView` + browser `DecompressionStream("deflate-raw")`, so splitting `.pdf` and `.svg` requires **zero extra MySQL runs or server RAM**. Gracefully falls back to downloading `.zip` if unsupported.
+- Added **Download PDF**, **Download ER SVG**, and **Download ZIP** buttons directly on the post-download **Receipt** view so users can always grab any format immediately without re-running the pipeline.
 
 ## Future Evolution Agenda
 
