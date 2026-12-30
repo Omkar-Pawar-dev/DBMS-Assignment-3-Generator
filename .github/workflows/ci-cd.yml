@@ -1,0 +1,145 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: ["dev", "main"]
+  pull_request:
+    branches: ["dev", "main"]
+
+jobs:
+  lint-and-build:
+    name: Syntax Check & Imports
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Compile Python files
+        run: python -m compileall -q app
+
+      - name: Verify app imports
+        run: python -c "from app.main import app; print('App imported OK:', app.title)"
+
+  integration-test:
+    name: End-to-End Smoke Test (MySQL 8.0)
+    runs-on: ubuntu-latest
+    needs: lint-and-build
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rootpass
+          MYSQL_DATABASE: dbms_lab
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -prootpass"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
+
+    env:
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: "3306"
+      MYSQL_USER: root
+      MYSQL_PASSWORD: rootpass
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Run smoke test against live server & MySQL
+        run: |
+          uvicorn app.main:app --host 127.0.0.1 --port 8000 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+
+          # Wait for server to be ready
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/health > /dev/null; then
+              echo "Server is healthy"
+              break
+            fi
+            sleep 1
+          done
+
+          # Check /health and /
+          curl -fsS http://127.0.0.1:8000/health | grep -q '"status":"ok"'
+          curl -fsS http://127.0.0.1:8000/ | grep -q "DBMS"
+
+          # End-to-end /generate test (verifies MySQL pipeline + PDF + SVG + ZIP)
+          python - << 'EOF'
+          import io, urllib.request, urllib.parse, zipfile
+
+          data = urllib.parse.urlencode({
+              "student_name": "CI Test Student",
+              "roll_number": "CI-101",
+              "student_class": "TE-Comp",
+          }).encode("utf-8")
+
+          req = urllib.request.Request(
+              "http://127.0.0.1:8000/generate",
+              data=data,
+              method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=60) as resp:
+              assert resp.status == 200, f"Unexpected status: {resp.status}"
+              payload = resp.read()
+
+          with zipfile.ZipFile(io.BytesIO(payload)) as zf:
+              names = zf.namelist()
+              print("ZIP contents:", names)
+              pdf_files = [n for n in names if n.endswith(".pdf")]
+              svg_files = [n for n in names if n.endswith(".svg")]
+              assert len(pdf_files) == 1 and zf.getinfo(pdf_files[0]).file_size > 0, "Missing or empty PDF"
+              assert len(svg_files) == 1 and zf.getinfo(svg_files[0]).file_size > 0, "Missing or empty SVG"
+
+          print("End-to-end smoke test PASSED")
+          EOF
+
+  docker-build:
+    name: Verify Docker Image Build
+    runs-on: ubuntu-latest
+    needs: lint-and-build
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: dbms-assignment-3-generator:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
