@@ -37,3 +37,7 @@
 ## 2026-12-30 — Light Theme: Warm Ivory & Forest Sage
 - **Decision:** Replace the dark charcoal UI with a light editorial palette (sunlit `#faf9f6` paper background, crisp white card, `#0f766e` forest-sage accents, `Instrument Serif` + `Plus Jakarta Sans` + `JetBrains Mono`).
 - **Why:** User preferred a bright, refined aesthetic over the dark theme while keeping the single-column centered layout uncluttered.
+
+## 2026-12-30 — In-Process FIFO Queue for Low-RAM/CPU Deployment
+- **Decision:** Throttle `POST /generate` through an async in-process FIFO queue (`MAX_CONCURRENT_JOBS=1`, `MAX_QUEUE_SIZE=20`, `QUEUE_WAIT_TIMEOUT_SECONDS=180`), run the heavy sync pipeline in `asyncio.to_thread(...)`, and expose `GET /queue/status?ticket_id=...` for live UI position/ETA updates.
+- **Why:** Prevents concurrent MySQL/Faker/Graphviz/FPDF2 runs from spiking RAM/CPU on constrained hosting without adding Redis or extra worker services. Over-capacity requests return `503` with `Retry-After: 15` instead of crashing the container.
