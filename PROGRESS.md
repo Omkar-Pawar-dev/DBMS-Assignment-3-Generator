@@ -12,7 +12,8 @@
 | 5 | Strip local `localhost`/`rootpass` fallbacks & `docker-compose.yml` during promotion to `main` | `fix/strip-prod-fallbacks` -> `dev` | `cac37bb` (merge `a92ad8a`) | YAML valid; patcher dry-run passed | Local on `dev` (awaiting push) |
 | 6 | Remove `--no-cache-dir` in CI so `actions/setup-python` pip cache populates cleanly | `fix/ci-pip-cache` -> `dev` | `61e56a5` (merge `7c71af9`) | YAML valid | Local on `dev` (awaiting push) |
 | 7 | Upgrade UI/UX with 3D animations, transitions, interactive guide, and accessible form validation | `feat/ui-ux-3d-guide` -> `dev` | `f256970` (merge `90e12b5`) | `NO_FALLBACK_LEAK`; `node --check` passed | Local on `dev` (superseded by Step 8) |
-| 8 | Declutter UI to minimal centered 3D card + on-demand `<dialog>` guide + refined charcoal/emerald palette | `fix/minimal-3d-ui` -> `dev` | *pending commit* | `NO_FALLBACK_LEAK`; `node --check` passed | Local on `dev` (awaiting explicit push approval) |
+| 8 | Declutter UI to minimal centered 3D card + on-demand `<dialog>` guide + refined charcoal/emerald palette | `fix/minimal-3d-ui` -> `dev` | `480dc36` (merge `a618254`) | `NO_FALLBACK_LEAK`; `node --check` passed | Pushed to `origin/dev` (promoted to `main` as `fea368e`) |
+| 9 | Expand domains 30 -> 50 and switch randomization strictly to customizable SHA-256 `seed` + Randomize button | `feat/custom-seed-and-50-domains` -> `dev` | *pending commit* | `compileall`, 50-domain schema check, seed determinism check, `node --check` | Local on `dev` (awaiting explicit push approval) |
 
 ## Standing Policies
 
@@ -68,13 +69,20 @@
 - Redesigned `app/templates/index.html` with a two-column layout, 3D background grid, floating orbs, tilt card, and accordion guide.
 - **Feedback:** Too cluttered and generic slate/blue palette; superseded by Step 8.
 
-### Step 8 — Minimal 3D UI & Refined Charcoal/Emerald Palette
+### Step 8 — Minimal 3D UI & Refined Charcoal/Emerald Palette (`480dc36`, merged as `a618254`)
 - Decluttered `app/templates/index.html` to a single centered glass card with generous breathing room.
 - Replaced noisy background orbs/grid/two-column layout with a refined deep charcoal-obsidian canvas (`#0b0d10` -> `#12151b`), hairline graphite card, warm ivory text, and crisp emerald accents (`#10b981` / `#34d399`).
 - Kept subtle 3D polish: delicate spinning wireframe cube mark, gentle pointer tilt (`±6deg`), and tactile 3D emerald button.
 - Moved the guide into a clean on-demand native `<dialog>` modal opened from **How it works** below the card.
 - Kept accessible `:user-invalid` validation, polite live region announcer, motion pause/play toggle, and `fetch("/generate")` blob download progress bar.
 - Updated `USER_FLOWS.md` to reflect the new layout.
+- **Pushed:** `a618254` -> `origin/dev` (auto-promoted to `origin/main` as `fea368e`).
+
+### Step 9 — 50 Domains & Seed-Only Randomization
+- Added 20 new distinct domains in `app/domains.py` (`sports_league`, `podcast`, `coworking`, `bakery`, `auto_repair`, `salon`, `railway`, `weather`, `gaming`, `charity`, `law_firm`, `dental`, `laundry`, `aquarium`, `solar`, `florist`, `coding_bootcamp`, `vineyard`, `astronomy`, `food_delivery`) -> **50 domains total**.
+- Replaced timestamp + process-randomized `hash()` seeding in `app/faker_data.py` with deterministic `SHA-256` (`derive_seed_from_key` + `generate_random_seed_key`).
+- Updated `run_pipeline` (`app/pipeline.py`) and `POST /generate` (`app/main.py`) so domain selection, mock data, and `connection_id` depend **strictly** on `seed` (name, roll number, and class never affect generation). Returns `X-Generation-Seed` response header.
+- Updated `app/templates/index.html` with a **Seed** field defaulting to a fresh random seed (`crypto.getRandomValues`) on every page load, a **Randomize** button, the note *"Keep this seed if you want to replicate these results next time."*, and `50 domains · 18 SQL tasks`.
 
 ## Future Evolution Agenda
 

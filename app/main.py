@@ -34,14 +34,16 @@ async def generate_assignment(
     student_name: str = Form(...),
     roll_number: str = Form(...),
     student_class: str = Form(...),
+    seed: str = Form(""),
 ):
     """
     Run the full pipeline: SQL execution → PDF + SVG → ZIP download.
-    Randomly assigns one of 30 database domains per submission.
+    Randomization is controlled strictly by `seed` (independent of student details).
     """
     student_name = student_name.strip()
     roll_number = roll_number.strip()
     student_class = student_class.strip()
+    seed = seed.strip()
 
     if not student_name or not roll_number or not student_class:
         return templates.TemplateResponse(
@@ -51,7 +53,7 @@ async def generate_assignment(
         )
 
     try:
-        output = run_pipeline(student_name, roll_number, student_class)
+        output = run_pipeline(student_name, roll_number, student_class, seed_key=seed)
 
         pdf_bytes = generate_pdf(
             student_name=student_name,
@@ -80,7 +82,8 @@ async def generate_assignment(
             zip_buffer,
             media_type="application/zip",
             headers={
-                "Content-Disposition": f'attachment; filename="{zip_name}"'
+                "Content-Disposition": f'attachment; filename="{zip_name}"',
+                "X-Generation-Seed": output.seed_key,
             },
         )
 
