@@ -1,0 +1,232 @@
+{
+  "display_name": "Sports League",
+  "main_tables": [
+    {
+      "name": "leagues",
+      "columns": [
+        {
+          "name": "league_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "league_name",
+          "type": "VARCHAR(120)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "country",
+          "type": "VARCHAR(80)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "founded_year",
+          "type": "SMALLINT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "teams",
+      "columns": [
+        {
+          "name": "team_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "league_id",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "team_name",
+          "type": "VARCHAR(100)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "points",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": [
+        {
+          "column": "league_id",
+          "references_table": "leagues",
+          "references_column": "league_id"
+        }
+      ]
+    },
+    {
+      "name": "stadiums",
+      "columns": [
+        {
+          "name": "stadium_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "stadium_name",
+          "type": "VARCHAR(120)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "city",
+          "type": "VARCHAR(80)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "capacity",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "matches",
+      "columns": [
+        {
+          "name": "match_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "team_id",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "stadium_id",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "match_date",
+          "type": "DATE",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "ticket_price",
+          "type": "DECIMAL(8,2)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": [
+        {
+          "column": "team_id",
+          "references_table": "teams",
+          "references_column": "team_id"
+        },
+        {
+          "column": "stadium_id",
+          "references_table": "stadiums",
+          "references_column": "stadium_id"
+        }
+      ]
+    }
+  ],
+  "dummy_table": {
+    "name": "match_notes",
+    "columns": [
+      {
+        "name": "note_id",
+        "type": "INT",
+        "primary_key": false,
+        "auto_increment": false,
+        "not_null": false,
+        "unique": false,
+        "default": null
+      },
+      {
+        "name": "note_text",
+        "type": "VARCHAR(200)",
+        "primary_key": false,
+        "auto_increment": false,
+        "not_null": false,
+        "unique": false,
+        "default": null
+      },
+      {
+        "name": "noted_on",
+        "type": "DATE",
+        "primary_key": false,
+        "auto_increment": false,
+        "not_null": false,
+        "unique": false,
+        "default": null
+      }
+    ],
+    "foreign_keys": []
+  }
+}

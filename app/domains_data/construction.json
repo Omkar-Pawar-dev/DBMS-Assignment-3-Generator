@@ -1,0 +1,241 @@
+{
+  "display_name": "Construction Company",
+  "main_tables": [
+    {
+      "name": "construction_firms",
+      "columns": [
+        {
+          "name": "firm_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "firm_name",
+          "type": "VARCHAR(120)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "license_no",
+          "type": "VARCHAR(30)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": true,
+          "default": null
+        },
+        {
+          "name": "headquarters",
+          "type": "VARCHAR(80)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "projects",
+      "columns": [
+        {
+          "name": "project_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "firm_id",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "project_name",
+          "type": "VARCHAR(120)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "budget",
+          "type": "DECIMAL(14,2)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "start_date",
+          "type": "DATE",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": [
+        {
+          "column": "firm_id",
+          "references_table": "construction_firms",
+          "references_column": "firm_id"
+        }
+      ]
+    },
+    {
+      "name": "workers",
+      "columns": [
+        {
+          "name": "worker_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "worker_name",
+          "type": "VARCHAR(100)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "trade",
+          "type": "VARCHAR(50)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "hourly_wage",
+          "type": "DECIMAL(8,2)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "assignments",
+      "columns": [
+        {
+          "name": "assignment_id",
+          "type": "INT",
+          "primary_key": true,
+          "auto_increment": true,
+          "not_null": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "project_id",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "worker_id",
+          "type": "INT",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "assigned_date",
+          "type": "DATE",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "hours_logged",
+          "type": "DECIMAL(6,1)",
+          "primary_key": false,
+          "auto_increment": false,
+          "not_null": true,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "foreign_keys": [
+        {
+          "column": "project_id",
+          "references_table": "projects",
+          "references_column": "project_id"
+        },
+        {
+          "column": "worker_id",
+          "references_table": "workers",
+          "references_column": "worker_id"
+        }
+      ]
+    }
+  ],
+  "dummy_table": {
+    "name": "site_notes",
+    "columns": [
+      {
+        "name": "draft_id",
+        "type": "INT",
+        "primary_key": false,
+        "auto_increment": false,
+        "not_null": false,
+        "unique": false,
+        "default": null
+      },
+      {
+        "name": "draft_note",
+        "type": "VARCHAR(200)",
+        "primary_key": false,
+        "auto_increment": false,
+        "not_null": false,
+        "unique": false,
+        "default": null
+      },
+      {
+        "name": "drafted_on",
+        "type": "DATE",
+        "primary_key": false,
+        "auto_increment": false,
+        "not_null": false,
+        "unique": false,
+        "default": null
+      }
+    ],
+    "foreign_keys": []
+  }
+}
