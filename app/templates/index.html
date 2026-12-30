@@ -10,8 +10,9 @@
     <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-    <!-- Quiet Top-Right Motion Toggle -->
+    <!-- Quiet Top-Right Controls -->
     <header class="corner-controls">
+        <button type="button" id="open-guide" class="pill-btn">How it works</button>
         <button type="button" id="motion-toggle" class="pill-btn">Pause motion</button>
     </header>
 
@@ -259,7 +260,7 @@
             <footer class="page-footer">
                 <span>PDF + ER SVG ZIP</span>
                 <span aria-hidden="true">·</span>
-                <button type="button" id="open-guide">How it works</button>
+                <button type="button" id="open-privacy">Privacy &amp; Terms</button>
             </footer>
         </div>
     </main>
@@ -428,6 +429,48 @@
         </div>
     </dialog>
 
+    <!-- Privacy & Responsible Use Modal -->
+    <dialog id="privacy-modal" class="modal" aria-labelledby="privacy-title">
+        <div class="modal-header">
+            <div>
+                <h2 id="privacy-title" class="modal-title">Privacy &amp; Responsible Use</h2>
+                <p class="modal-sub">Short, plain-English summary</p>
+            </div>
+            <button type="button" id="close-privacy" class="icon-close" aria-label="Close privacy policy">&times;</button>
+        </div>
+
+        <div class="modal-body" style="display:grid;gap:0.9rem;font-size:0.84rem;line-height:1.55;color:var(--ink-soft);">
+            <div>
+                <h3 style="margin:0 0 0.25rem;font-size:0.82rem;font-weight:700;color:var(--ink);">1. Data &amp; Privacy</h3>
+                <p style="margin:0;">
+                    Your name, roll number, and class are used strictly to generate your PDF and ER diagram in memory—we do not require accounts, sell data, or permanently store submitted student details. Only if you explicitly check <em>“Save your schema to the public repository”</em> is the schema structure itself submitted to GitHub.
+                </p>
+            </div>
+
+            <div>
+                <h3 style="margin:0 0 0.25rem;font-size:0.82rem;font-weight:700;color:var(--ink);">2. Intended Use &amp; Academic Integrity</h3>
+                <p style="margin:0;">
+                    This tool is built as a study, practice, and reference aid for learning SQL and relational database design. Always review and understand the generated queries, and follow your instructor’s or institution’s academic guidelines.
+                </p>
+            </div>
+
+            <div>
+                <h3 style="margin:0 0 0.25rem;font-size:0.82rem;font-weight:700;color:var(--ink);">3. Your Responsibility</h3>
+                <p style="margin:0;">
+                    By using this generator, you agree that you are solely responsible for how you use its outputs. The creators and maintainers assume no responsibility or liability for any academic, disciplinary, grading, or other outcomes resulting from its use, including if submission of generated work violates your institution’s policies.
+                </p>
+            </div>
+
+            <p style="margin:0;font-size:0.74rem;color:var(--ink-muted);">
+                Provided “as is” without warranty of any kind.
+            </p>
+        </div>
+
+        <div class="modal-footer" style="justify-content:flex-end;">
+            <button type="button" id="done-privacy" class="btn-primary btn-inline">Close</button>
+        </div>
+    </dialog>
+
     <script>
         (() => {
             // --- Motion Toggle ---
@@ -576,6 +619,13 @@
             document.getElementById("close-guide").addEventListener("click", () => guideModal.close());
             document.getElementById("done-guide").addEventListener("click", () => guideModal.close());
             guideModal.addEventListener("click", (e) => { if (e.target === guideModal) guideModal.close(); });
+
+            // --- Privacy & Responsible Use Modal ---
+            const privacyModal = document.getElementById("privacy-modal");
+            document.getElementById("open-privacy").addEventListener("click", () => privacyModal.showModal());
+            document.getElementById("close-privacy").addEventListener("click", () => privacyModal.close());
+            document.getElementById("done-privacy").addEventListener("click", () => privacyModal.close());
+            privacyModal.addEventListener("click", (e) => { if (e.target === privacyModal) privacyModal.close(); });
 
             // --- Custom Schema Modal (Plain-English Builder + JSON + SQL + Draft Guard) ---
             const schemaModal = document.getElementById("schema-modal");

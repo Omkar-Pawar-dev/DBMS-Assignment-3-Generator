@@ -21,7 +21,8 @@
 | 14 | Refresh `README.md` with updated features, 50 JSON domains, custom schemas, seed-only randomization, CI/CD, and Railway env vars | `docs/readme-refresh` -> `dev` | `8e2a617` (merge `24f768e`) | Markdown link/content audit | Local on `dev` (awaiting push approval) |
 | 15 | Add in-process FIFO generation queue (`MAX_CONCURRENT_JOBS=1`) + `GET /queue/status` + live UI queue position | `feat/generation-queue` -> `dev` | `5000b9c` (merge `042d41b`) | `compileall`, FIFO/overflow/cancel async tests, `node --check`, fallback scan | Pushed to `origin/dev` |
 | 16 | Full UX polish: standalone CSS (no Tailwind CDN), streamlined card + collapsible customize panel, Copy Seed, live idle queue status, post-download receipt, roomy custom schema `<dialog>` with plain-English builder/FK picker/draft guard, and PDF/ER preview in guide modal | `feat/ux-polish-complete` -> `dev` | `bbe24c3` (merge `2e0139f`) | `compileall`, `python -m app.domains` (51/51), `node --check`, CSS brace check, Jinja render, fallback scan | Local on `dev` (awaiting push approval) |
-| 17 | Add client-side option to download as single `.zip` or two individual files (`.pdf` + `.svg`) + receipt download buttons | `feat/download-zip-or-individual` -> `dev` | *pending commit* | `node --check`, real Python `ZIP_DEFLATED` extraction test via Node, Jinja render | Local on `dev` (awaiting push approval) |
+| 17 | Add client-side option to download as single `.zip` or two individual files (`.pdf` + `.svg`) + receipt download buttons | `feat/download-zip-or-individual` -> `dev` | `05c610d` (merge `afb1a62`) | `node --check`, real Python `ZIP_DEFLATED` extraction test via Node, Jinja render | Local on `dev` (awaiting push approval) |
+| 18 | Move "How it works" to top-right header pill and add understated footer "Privacy & Terms" modal (data privacy + responsible use disclaimer) | `feat/privacy-and-header-guide` -> `dev` | *pending commit* | `node --check`, header/footer separation & Jinja render check | Local on `dev` (awaiting push approval) |
 
 ## Standing Policies
 
@@ -136,10 +137,14 @@
 - Moved the Custom Schema editor into a roomy wide `<dialog>` modal with **Builder | JSON | SQL** tabs, plain-English column type dropdowns, visual **Links to** FK pickers, and an unsaved-draft guard banner (**Keep editing / Discard**).
 - Added a compact **Terminal PDF + ER Diagram SVG preview** strip inside the **How it works** guide modal.
 
-### Step 17 — Download as ZIP or Two Individual Files
+### Step 17 — Download as ZIP or Two Individual Files (`05c610d`, merged as `afb1a62`)
 - Added a **Download format** selector (`Single ZIP archive (.zip)` / `Two separate files (.pdf + .svg)`) inside the **Customize** disclosure in `app/templates/index.html` (and shows `· PDF+SVG` in the active config summary chip).
 - Implemented a zero-dependency client-side ZIP extractor (`extractZipFiles`) using `DataView` + browser `DecompressionStream("deflate-raw")`, so splitting `.pdf` and `.svg` requires **zero extra MySQL runs or server RAM**. Gracefully falls back to downloading `.zip` if unsupported.
 - Added **Download PDF**, **Download ER SVG**, and **Download ZIP** buttons directly on the post-download **Receipt** view so users can always grab any format immediately without re-running the pipeline.
+
+### Step 18 — Header Guide Placement & Privacy / Responsible Use Modal
+- Moved **How it works** out of the footer into a clean top-right pill button beside **Pause motion** in `app/templates/index.html`.
+- Added an understated **Privacy & Terms** button in the footer (kept separate from **How it works**) opening a native `<dialog>` modal covering in-memory privacy, intended learning/reference use, and sole-user responsibility / liability disclaimer in approachable language.
 
 ## Future Evolution Agenda
 
