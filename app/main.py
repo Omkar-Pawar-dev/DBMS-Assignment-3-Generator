@@ -14,6 +14,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Form, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app.custom_schema import (
@@ -28,6 +29,9 @@ from app.pdf_generator import generate_pdf
 from app.pipeline import run_pipeline
 
 app = FastAPI(title="DBMS Lab Assignment Generator")
+_STATIC_DIR = Path(__file__).parent / "static"
+if _STATIC_DIR.is_dir():
+    app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 
 

@@ -19,7 +19,8 @@
 | 12 | Custom schema option (Builder / JSON / SQL) + optional "Save your schema to the public repository" checkbox triggering `save-schema.yml` on `dev` | `feat/custom-schema-and-save` -> `dev` | `0a80623` (merge `a7f8199`) | `compileall`, `python -m app.domains`, custom schema parser tests, workflow YAML, `node --check`, fallback scan | Local on `dev` (awaiting push approval) |
 | 13 | Light-theme landing page redesign (Warm Ivory & Forest Sage editorial hero + floating white card) | `fix/light-ivory-theme` -> `dev` | `23ff312` (merge `929cd9c`) | `node --check`, Jinja render check, ID/fallback check | Local on `dev` (awaiting push approval) |
 | 14 | Refresh `README.md` with updated features, 50 JSON domains, custom schemas, seed-only randomization, CI/CD, and Railway env vars | `docs/readme-refresh` -> `dev` | `8e2a617` (merge `24f768e`) | Markdown link/content audit | Local on `dev` (awaiting push approval) |
-| 15 | Add in-process FIFO generation queue (`MAX_CONCURRENT_JOBS=1`) + `GET /queue/status` + live UI queue position | `feat/generation-queue` -> `dev` | *pending commit* | `compileall`, FIFO/overflow/cancel async tests, `node --check`, fallback scan | Local on `dev` (awaiting push approval) |
+| 15 | Add in-process FIFO generation queue (`MAX_CONCURRENT_JOBS=1`) + `GET /queue/status` + live UI queue position | `feat/generation-queue` -> `dev` | `5000b9c` (merge `042d41b`) | `compileall`, FIFO/overflow/cancel async tests, `node --check`, fallback scan | Pushed to `origin/dev` |
+| 16 | Full UX polish: standalone CSS (no Tailwind CDN), streamlined card + collapsible customize panel, Copy Seed, live idle queue status, post-download receipt, roomy custom schema `<dialog>` with plain-English builder/FK picker/draft guard, and PDF/ER preview in guide modal | `feat/ux-polish-complete` -> `dev` | *pending commit* | `compileall`, `python -m app.domains` (51/51), `node --check`, CSS brace check, Jinja render, fallback scan | Local on `dev` (awaiting push approval) |
 
 ## Standing Policies
 
@@ -120,11 +121,19 @@
 ### Step 14 — README Refresh (`8e2a617`, merged as `24f768e`)
 - Redesigned `README.md` with centered hero/badges, quick-nav links, updated feature highlights (50 JSON domains, seed-only SHA-256 randomization, custom schemas via Builder/JSON/SQL, GitHub Actions save workflow, Warm Ivory & Forest Sage UI), Mermaid pipeline diagram, compact 2-column 18-task SQL table, project tree, Railway env vars table, and `dev` -> `main` CI/CD flow.
 
-### Step 15 — In-Process FIFO Generation Queue
+### Step 15 — In-Process FIFO Generation Queue (`5000b9c`, merged as `042d41b`)
 - Added `app/job_queue.py` (`GenerationQueue`) with defaults tuned for low-RAM/CPU public deployment (`MAX_CONCURRENT_JOBS=1`, `MAX_QUEUE_SIZE=20`, `QUEUE_WAIT_TIMEOUT_SECONDS=180`), rolling ETA estimation, overflow rejection (`QueueFullError` -> `503` + `Retry-After: 15`), timeout (`504`), and cancellation cleanup.
 - Updated `app/main.py` to run the synchronous MySQL/PDF/SVG/ZIP pipeline inside `asyncio.to_thread(...)` so `/health` and `GET /queue/status` stay responsive while a job is running; added `X-Queue-Wait-Seconds` header.
 - Updated `app/templates/index.html` to attach a `client_ticket_id` and poll `/queue/status?ticket_id=...`, showing live queue position (`In queue (#N)`) and estimated wait time while waiting.
 - Documented the optional queue env vars in `README.md` and updated `USER_FLOWS.md` and `DECISIONS.md`.
+- **Pushed:** `042d41b` -> `origin/dev`.
+
+### Step 16 — Full UX Polish & Standalone Stylesheet
+- Mounted `/static` in `app/main.py` and extracted a standalone Warm Ivory & Forest Sage stylesheet (`app/static/styles.css`), removing the runtime `cdn.tailwindcss.com` Play compiler for faster first loads.
+- Streamlined the primary card to Student Name, Roll Number, Class + compact active config bar (`Seed: … · Random domain`) with smooth CSS `grid-template-rows` **Customize** disclosure.
+- Added one-click **Copy seed**, live idle queue status footer pill (`Ready · ~4s generation` / `N waiting`), and a crisp **post-download Receipt** view (`file`, `domain`, `seed`, optional wait/save status, **Copy seed**, **Generate another**).
+- Moved the Custom Schema editor into a roomy wide `<dialog>` modal with **Builder | JSON | SQL** tabs, plain-English column type dropdowns, visual **Links to** FK pickers, and an unsaved-draft guard banner (**Keep editing / Discard**).
+- Added a compact **Terminal PDF + ER Diagram SVG preview** strip inside the **How it works** guide modal.
 
 ## Future Evolution Agenda
 

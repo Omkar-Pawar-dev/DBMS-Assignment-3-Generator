@@ -41,3 +41,7 @@
 ## 2026-12-30 — In-Process FIFO Queue for Low-RAM/CPU Deployment
 - **Decision:** Throttle `POST /generate` through an async in-process FIFO queue (`MAX_CONCURRENT_JOBS=1`, `MAX_QUEUE_SIZE=20`, `QUEUE_WAIT_TIMEOUT_SECONDS=180`), run the heavy sync pipeline in `asyncio.to_thread(...)`, and expose `GET /queue/status?ticket_id=...` for live UI position/ETA updates.
 - **Why:** Prevents concurrent MySQL/Faker/Graphviz/FPDF2 runs from spiking RAM/CPU on constrained hosting without adding Redis or extra worker services. Over-capacity requests return `503` with `Retry-After: 15` instead of crashing the container.
+
+## 2026-12-30 — Full UX Polish & Removing Runtime Tailwind CDN
+- **Decision:** Replace `cdn.tailwindcss.com` with a standalone Warm Ivory & Forest Sage CSS file (`app/static/styles.css` mounted at `/static`), tuck Seed/Domain inside a collapsible **Customize** disclosure, move Custom Schema editing into a wide `<dialog>` with plain-English types, visual FK dropdowns, and an unsaved-draft guard, add a post-download receipt state, and preview the PDF/ER outputs inside **How it works**.
+- **Why:** Follows `coding-with-omkar` §5 (uncluttered primary screen, plain-English controls, draft guards) and eliminates runtime JS CSS compilation on slow campus/mobile networks.
