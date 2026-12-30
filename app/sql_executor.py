@@ -54,14 +54,20 @@ class MySQLExecutor:
     def connect(self, database: str | None = None) -> None:
         if database:
             self.database = database
-        self.connection = mysql.connector.connect(
-            host=self.host,
-            port=self.port,
-            user=self.user,
-            password=self.password,
-            database=self.database,
-            autocommit=True,
-        )
+        connect_kwargs: dict[str, Any] = {
+            "host": self.host,
+            "port": self.port,
+            "user": self.user,
+            "password": self.password,
+            "database": self.database,
+            "autocommit": True,
+        }
+        ssl_ca = os.getenv("MYSQL_SSL_CA", "").strip()
+        if ssl_ca:
+            connect_kwargs["ssl_ca"] = ssl_ca
+            verify = os.getenv("MYSQL_SSL_VERIFY_CERT", "true").lower() in ("1", "true", "yes")
+            connect_kwargs["ssl_verify_cert"] = verify
+        self.connection = mysql.connector.connect(**connect_kwargs)
         self.cursor = self.connection.cursor(dictionary=False)
 
     def close(self) -> None:
