@@ -1,0 +1,250 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: ["dev", "main"]
+  pull_request:
+    branches: ["dev", "main"]
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  lint-and-build:
+    name: Syntax Check & Imports
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Compile Python files
+        run: python -m compileall -q app
+
+      - name: Verify app imports
+        run: python -c "from app.main import app; print('App imported OK:', app.title)"
+
+  integration-test:
+    name: End-to-End Smoke Test (MySQL 8.0)
+    runs-on: ubuntu-latest
+    needs: lint-and-build
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rootpass
+          MYSQL_DATABASE: dbms_lab
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -prootpass"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
+
+    env:
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: "3306"
+      MYSQL_USER: root
+      MYSQL_PASSWORD: rootpass
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run smoke test against live server & MySQL
+        run: |
+          uvicorn app.main:app --host 127.0.0.1 --port 8000 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+
+          # Wait for server to be ready
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/health > /dev/null; then
+              echo "Server is healthy"
+              break
+            fi
+            sleep 1
+          done
+
+          # Check /health and /
+          curl -fsS http://127.0.0.1:8000/health | grep -q '"status":"ok"'
+          curl -fsS http://127.0.0.1:8000/ | grep -q "DBMS"
+
+          # End-to-end /generate test (verifies MySQL pipeline + PDF + SVG + ZIP)
+          python - << 'EOF'
+          import io, urllib.request, urllib.parse, zipfile
+
+          data = urllib.parse.urlencode({
+              "student_name": "CI Test Student",
+              "roll_number": "CI-101",
+              "student_class": "TE-Comp",
+          }).encode("utf-8")
+
+          req = urllib.request.Request(
+              "http://127.0.0.1:8000/generate",
+              data=data,
+              method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=60) as resp:
+              assert resp.status == 200, f"Unexpected status: {resp.status}"
+              payload = resp.read()
+
+          with zipfile.ZipFile(io.BytesIO(payload)) as zf:
+              names = zf.namelist()
+              print("ZIP contents:", names)
+              pdf_files = [n for n in names if n.endswith(".pdf")]
+              svg_files = [n for n in names if n.endswith(".svg")]
+              assert len(pdf_files) == 1 and zf.getinfo(pdf_files[0]).file_size > 0, "Missing or empty PDF"
+              assert len(svg_files) == 1 and zf.getinfo(svg_files[0]).file_size > 0, "Missing or empty SVG"
+
+          print("End-to-end smoke test PASSED")
+          EOF
+
+  docker-build:
+    name: Verify Docker Image Build
+    runs-on: ubuntu-latest
+    needs: lint-and-build
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: dbms-assignment-3-generator:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  promote-to-main:
+    name: Promote Production Files (dev -> main)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    needs: [lint-and-build, integration-test, docker-build]
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.PROMOTE_TOKEN || github.token }}
+
+      - name: Promote production-only files from dev to main
+        run: |
+          set -euo pipefail
+
+          DEV_SHA=$(git rev-parse --short origin/dev)
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git fetch origin main dev
+          git checkout -B main origin/main
+
+          # Replace tracked tree with origin/dev so additions, edits, and deletions stay synced
+          git rm -rf --quiet .
+          git checkout origin/dev -- .
+
+          # Strip dev-only / internal files so main stays production-clean
+          DEV_ONLY_PATHS=(
+            "PROGRESS.md"
+            "DECISIONS.md"
+            "USER_FLOWS.md"
+            "SPEC.md"
+            ".cursor"
+            "tests"
+            "docker-compose.yml"
+            "scripts/test-and-merge.ps1"
+            "scripts/push-dev.ps1"
+          )
+          for path in "${DEV_ONLY_PATHS[@]}"; do
+            git rm -rf --ignore-unmatch --quiet "$path"
+          done
+
+          # Strip local-dev MySQL fallbacks from app/sql_executor.py so main requires real env vars
+          python - << 'EOF'
+          from pathlib import Path
+          import sys
+
+          path = Path("app/sql_executor.py")
+          text = path.read_text(encoding="utf-8")
+
+          indent = "        "
+          old_block = "\n".join([
+              indent + 'self.host = os.getenv("MYSQL_HOST", "localhost")',
+              indent + 'self.port = int(os.getenv("MYSQL_PORT", "3306"))',
+              indent + 'self.user = os.getenv("MYSQL_USER", "root")',
+              indent + 'self.password = os.getenv("MYSQL_PASSWORD", "rootpass")',
+          ])
+          new_block = "\n".join([
+              indent + 'required_vars = ("MYSQL_HOST", "MYSQL_PORT", "MYSQL_USER", "MYSQL_PASSWORD")',
+              indent + 'missing = [k for k in required_vars if not os.getenv(k, "").strip()]',
+              indent + 'if missing:',
+              indent + '    raise RuntimeError(',
+              indent + '        f"Missing required MySQL environment variable(s): {\', \'.join(missing)}"',
+              indent + '    )',
+              indent + 'self.host = os.environ["MYSQL_HOST"].strip()',
+              indent + 'self.port = int(os.environ["MYSQL_PORT"].strip())',
+              indent + 'self.user = os.environ["MYSQL_USER"].strip()',
+              indent + 'self.password = os.environ["MYSQL_PASSWORD"]',
+          ])
+
+          if old_block not in text:
+              print("ERROR: Expected dev fallback block not found in app/sql_executor.py", file=sys.stderr)
+              sys.exit(1)
+
+          path.write_text(text.replace(old_block, new_block, 1), encoding="utf-8")
+          print("Stripped local-dev MySQL fallbacks from app/sql_executor.py")
+          EOF
+
+          # Compile and verify no local fallbacks remain in app/ before committing to main
+          python -m py_compile app/sql_executor.py
+          if grep -rnE "localhost|rootpass|127\.0\.0\.1" app/; then
+            echo "ERROR: Local fallback string leaked into app/ for main!" >&2
+            exit 1
+          fi
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No production changes to promote from dev ($DEV_SHA)."
+            exit 0
+          fi
+
+          git commit -m "chore(release): promote dev (${DEV_SHA}) to main"
+          git push origin main
+          echo "Promoted production files from dev (${DEV_SHA}) to main."

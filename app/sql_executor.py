@@ -42,10 +42,16 @@ class MySQLExecutor:
     """Execute SQL against MySQL and format output like the mysql CLI."""
 
     def __init__(self, database: str | None = None):
-        self.host = os.getenv("MYSQL_HOST", "localhost")
-        self.port = int(os.getenv("MYSQL_PORT", "3306"))
-        self.user = os.getenv("MYSQL_USER", "root")
-        self.password = os.getenv("MYSQL_PASSWORD", "rootpass")
+        required_vars = ("MYSQL_HOST", "MYSQL_PORT", "MYSQL_USER", "MYSQL_PASSWORD")
+        missing = [k for k in required_vars if not os.getenv(k, "").strip()]
+        if missing:
+            raise RuntimeError(
+                f"Missing required MySQL environment variable(s): {', '.join(missing)}"
+            )
+        self.host = os.environ["MYSQL_HOST"].strip()
+        self.port = int(os.environ["MYSQL_PORT"].strip())
+        self.user = os.environ["MYSQL_USER"].strip()
+        self.password = os.environ["MYSQL_PASSWORD"]
         self.database = database
         self.connection: mysql.connector.MySQLConnection | None = None
         self.cursor: mysql.connector.cursor.MySQLCursor | None = None
