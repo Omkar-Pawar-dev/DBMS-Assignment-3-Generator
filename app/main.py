@@ -14,6 +14,7 @@ from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 
+from app.domains import DOMAIN_SCHEMAS
 from app.er_diagram import generate_er_diagram_svg
 from app.pdf_generator import generate_pdf
 from app.pipeline import run_pipeline
@@ -22,10 +23,21 @@ app = FastAPI(title="DBMS Lab Assignment Generator")
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 
 
+def _domain_options() -> list[tuple[str, str]]:
+    """Return sorted (key, display_name) pairs for the domain selector."""
+    return sorted(
+        ((key, schema["display_name"]) for key, schema in DOMAIN_SCHEMAS.items()),
+        key=lambda item: item[1],
+    )
+
+
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     """Serve the student submission form."""
-    return templates.TemplateResponse("index.html", {"request": request, "error": None})
+    return templates.TemplateResponse(
+        "index.html",
+        {"request": request, "error": None, "domains": _domain_options()},
+    )
 
 
 @app.post("/generate")
@@ -35,25 +47,41 @@ async def generate_assignment(
     roll_number: str = Form(...),
     student_class: str = Form(...),
     seed: str = Form(""),
+    domain_key: str = Form(""),
 ):
     """
     Run the full pipeline: SQL execution → PDF + SVG → ZIP download.
     Randomization is controlled strictly by `seed` (independent of student details).
+    If `domain_key` is provided, uses that domain with seed-driven mock data.
     """
     student_name = student_name.strip()
     roll_number = roll_number.strip()
     student_class = student_class.strip()
     seed = seed.strip()
+    domain_key = domain_key.strip()
 
     if not student_name or not roll_number or not student_class:
         return templates.TemplateResponse(
             "index.html",
-            {"request": request, "error": "All fields are required."},
+            {"request": request, "error": "All fields are required.", "domains": _domain_options()},
+            status_code=400,
+        )
+
+    if domain_key and domain_key not in DOMAIN_SCHEMAS:
+        return templates.TemplateResponse(
+            "index.html",
+            {"request": request, "error": "Selected domain is invalid.", "domains": _domain_options()},
             status_code=400,
         )
 
     try:
-        output = run_pipeline(student_name, roll_number, student_class, seed_key=seed)
+        output = run_pipeline(
+            student_name,
+            roll_number,
+            student_class,
+            domain_key=domain_key or None,
+            seed_key=seed,
+        )
 
         pdf_bytes = generate_pdf(
             student_name=student_name,
@@ -90,7 +118,7 @@ async def generate_assignment(
     except Exception as exc:
         return templates.TemplateResponse(
             "index.html",
-            {"request": request, "error": f"Pipeline error: {exc}"},
+            {"request": request, "error": f"Pipeline error: {exc}", "domains": _domain_options()},
             status_code=500,
         )
 

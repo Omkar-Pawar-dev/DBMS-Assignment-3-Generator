@@ -13,7 +13,8 @@
 | 6 | Remove `--no-cache-dir` in CI so `actions/setup-python` pip cache populates cleanly | `fix/ci-pip-cache` -> `dev` | `61e56a5` (merge `7c71af9`) | YAML valid | Local on `dev` (awaiting push) |
 | 7 | Upgrade UI/UX with 3D animations, transitions, interactive guide, and accessible form validation | `feat/ui-ux-3d-guide` -> `dev` | `f256970` (merge `90e12b5`) | `NO_FALLBACK_LEAK`; `node --check` passed | Local on `dev` (superseded by Step 8) |
 | 8 | Declutter UI to minimal centered 3D card + on-demand `<dialog>` guide + refined charcoal/emerald palette | `fix/minimal-3d-ui` -> `dev` | `480dc36` (merge `a618254`) | `NO_FALLBACK_LEAK`; `node --check` passed | Pushed to `origin/dev` (promoted to `main` as `fea368e`) |
-| 9 | Expand domains 30 -> 50 and switch randomization strictly to customizable SHA-256 `seed` + Randomize button | `feat/custom-seed-and-50-domains` -> `dev` | *pending commit* | `compileall`, 50-domain schema check, seed determinism check, `node --check` | Local on `dev` (awaiting explicit push approval) |
+| 9 | Expand domains 30 -> 50 and switch randomization strictly to customizable SHA-256 `seed` + Randomize button | `feat/custom-seed-and-50-domains` -> `dev` | `5de2b83` (merge `8c23c26`) | `compileall`, 50-domain schema check, `node --check` | Local on `dev` (awaiting push) |
+| 10 | Add optional specific Domain selector alongside seed randomization | `feat/optional-domain-selector` -> `dev` | *pending commit* | `compileall`, `app.main:app` import, `node --check` | Local on `dev` (awaiting explicit push approval) |
 
 ## Standing Policies
 
@@ -78,11 +79,17 @@
 - Updated `USER_FLOWS.md` to reflect the new layout.
 - **Pushed:** `a618254` -> `origin/dev` (auto-promoted to `origin/main` as `fea368e`).
 
-### Step 9 — 50 Domains & Seed-Only Randomization
+### Step 9 — 50 Domains & Seed-Only Randomization (`5de2b83`, merged as `8c23c26`)
 - Added 20 new distinct domains in `app/domains.py` (`sports_league`, `podcast`, `coworking`, `bakery`, `auto_repair`, `salon`, `railway`, `weather`, `gaming`, `charity`, `law_firm`, `dental`, `laundry`, `aquarium`, `solar`, `florist`, `coding_bootcamp`, `vineyard`, `astronomy`, `food_delivery`) -> **50 domains total**.
 - Replaced timestamp + process-randomized `hash()` seeding in `app/faker_data.py` with deterministic `SHA-256` (`derive_seed_from_key` + `generate_random_seed_key`).
 - Updated `run_pipeline` (`app/pipeline.py`) and `POST /generate` (`app/main.py`) so domain selection, mock data, and `connection_id` depend **strictly** on `seed` (name, roll number, and class never affect generation). Returns `X-Generation-Seed` response header.
 - Updated `app/templates/index.html` with a **Seed** field defaulting to a fresh random seed (`crypto.getRandomValues`) on every page load, a **Randomize** button, the note *"Keep this seed if you want to replicate these results next time."*, and `50 domains · 18 SQL tasks`.
+
+### Step 10 — Optional Specific Domain Selector
+- Added `_domain_options()` helper in `app/main.py` passing all 50 sorted `(key, display_name)` domains to `index.html`.
+- Added optional `domain_key: str = Form("")` to `POST /generate` (validates against `DOMAIN_SCHEMAS` returning `400` if invalid; passes `domain_key or None` to `run_pipeline`).
+- Added a clean optional **Domain** `<select>` in `app/templates/index.html` defaulting to **Random (from seed)**.
+- Also set local `dev` upstream tracking ref to `origin/dev`.
 
 ## Future Evolution Agenda
 
