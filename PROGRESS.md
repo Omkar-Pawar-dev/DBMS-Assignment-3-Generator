@@ -9,7 +9,8 @@
 | 2 | GitHub Actions CI/CD workflow (`.github/workflows/ci-cd.yml`) for `dev` and `main` | `feat/cicd-pipeline` -> `dev` | `f237be1` (merge `26d864c`) | YAML valid; `compileall -q app` passed (`0`) | Local on `dev` (awaiting explicit push approval) |
 | 3 | Add `dev`-only handover logs (`PROGRESS.md`, `DECISIONS.md`, `USER_FLOWS.md`) | `docs/handover-logs` -> `dev` | `6266954` (merge `4e0b2fc`) | Markdown audit | Local-only on `dev` (excluded from public `main`) |
 | 4 | Auto-promote production-only files from `origin/dev` to `main` after CI passes | `feat/auto-promote-dev-to-main` -> `dev` | `3682447` (merge `d3b6da9`) | YAML valid; `test-and-merge.ps1` passed | Pushed to `origin/dev` |
-| 5 | Strip local `localhost`/`rootpass` fallbacks & `docker-compose.yml` during promotion to `main` | `fix/strip-prod-fallbacks` -> `dev` | *pending commit* | YAML valid; patcher dry-run passed | Local on `dev` (awaiting explicit push approval) |
+| 5 | Strip local `localhost`/`rootpass` fallbacks & `docker-compose.yml` during promotion to `main` | `fix/strip-prod-fallbacks` -> `dev` | `cac37bb` (merge `a92ad8a`) | YAML valid; patcher dry-run passed | Local on `dev` (awaiting push) |
+| 6 | Remove `--no-cache-dir` in CI so `actions/setup-python` pip cache populates cleanly | `fix/ci-pip-cache` -> `dev` | *pending commit* | YAML valid | Local on `dev` (awaiting explicit push approval) |
 
 ## Standing Policies
 
@@ -51,12 +52,15 @@
 - Local offline helper `scripts/test-and-merge.ps1` stays excluded via `.git/info/exclude`.
 - **Pushed:** `d3b6da9` -> `origin/dev`.
 
-### Step 5 — Strip Local Fallbacks on `main`
+### Step 5 — Strip Local Fallbacks on `main` (`cac37bb`, merged as `a92ad8a`)
 - Updated `promote-to-main` in `.github/workflows/ci-cd.yml` to:
   1. Remove `docker-compose.yml` from `main` (local `rootpass`/`localhost` config stays on `dev` only).
   2. Replace `localhost`/`3306`/`root`/`rootpass` defaults in `app/sql_executor.py` on `main` with strict required environment variable checks raising `RuntimeError` if any of `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD` is missing.
   3. Compile `app/sql_executor.py` and fail promotion if `localhost`, `rootpass`, or `127.0.0.1` appears anywhere in `app/`.
 - `dev` keeps the local fallbacks and `docker-compose.yml` untouched so running locally on Omkar's device still works out of the box.
+
+### Step 6 — Fix CI pip cache warning
+- Removed `--no-cache-dir` from both `pip install` steps in `.github/workflows/ci-cd.yml` so `/home/runner/.cache/pip` is populated and reused by `actions/setup-python@v5` (`cache: "pip"`).
 
 ## Future Evolution Agenda
 
