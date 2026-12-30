@@ -5,13 +5,15 @@ Serves the form UI and orchestrates the full compilation pipeline.
 
 from __future__ import annotations
 
+import asyncio
 import io
 import re
+import time
 import zipfile
 from pathlib import Path
 
-from fastapi import FastAPI, Form, Request
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi import FastAPI, Form, Query, Request
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 
 from app.custom_schema import (
@@ -21,6 +23,7 @@ from app.custom_schema import (
 )
 from app.domains import DOMAIN_SCHEMAS
 from app.er_diagram import generate_er_diagram_svg
+from app.job_queue import QueueFullError, QueueTimeoutError, generation_queue
 from app.pdf_generator import generate_pdf
 from app.pipeline import run_pipeline
 
@@ -45,6 +48,54 @@ async def index(request: Request):
     )
 
 
+def _build_assignment_zip(
+    student_name: str,
+    roll_number: str,
+    student_class: str,
+    domain_key: str | None,
+    seed: str,
+    custom_domain: dict | None,
+) -> tuple[bytes, str, str, str]:
+    """Run synchronous MySQL + PDF + SVG generation (executed in a worker thread)."""
+    output = run_pipeline(
+        student_name,
+        roll_number,
+        student_class,
+        domain_key=domain_key,
+        seed_key=seed,
+        custom_domain=custom_domain,
+    )
+
+    pdf_bytes = generate_pdf(
+        student_name=student_name,
+        roll_number=roll_number,
+        student_class=student_class,
+        domain_name=output.domain_name,
+        results=output.results,
+        connection_id=output.connection_id,
+    )
+
+    svg_content = generate_er_diagram_svg(output.domain)
+
+    safe_roll = re.sub(r"[^a-zA-Z0-9_-]", "_", roll_number)
+    pdf_name = f"{safe_roll}_mysql_lab.pdf"
+    svg_name = f"{safe_roll}_er_diagram.svg"
+    zip_name = f"{safe_roll}_lab_assignment.zip"
+
+    zip_buffer = io.BytesIO()
+    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr(pdf_name, pdf_bytes)
+        zf.writestr(svg_name, svg_content)
+
+    return zip_buffer.getvalue(), zip_name, output.seed_key, output.domain_key
+
+
+@app.get("/queue/status")
+async def queue_status(ticket_id: str | None = Query(default=None)):
+    """Return live queue depth and optional position/ETA for a waiting ticket."""
+    return JSONResponse(await generation_queue.snapshot(ticket_id=ticket_id))
+
+
 @app.post("/generate")
 async def generate_assignment(
     request: Request,
@@ -57,6 +108,7 @@ async def generate_assignment(
     custom_schema_mode: str = Form("json"),
     custom_schema_name: str = Form(""),
     save_schema: str = Form(""),
+    client_ticket_id: str = Form(""),
 ):
     """
     Run the full pipeline: SQL execution → PDF + SVG → ZIP download.
@@ -104,51 +156,53 @@ async def generate_assignment(
         )
 
     try:
-        output = run_pipeline(
+        ticket, wait_seconds = await generation_queue.acquire(ticket_id=client_ticket_id or None)
+    except QueueFullError as exc:
+        return templates.TemplateResponse(
+            "index.html",
+            {"request": request, "error": str(exc), "domains": _domain_options()},
+            status_code=503,
+            headers={"Retry-After": "15"},
+        )
+    except QueueTimeoutError as exc:
+        return templates.TemplateResponse(
+            "index.html",
+            {"request": request, "error": str(exc), "domains": _domain_options()},
+            status_code=504,
+        )
+
+    started = time.monotonic()
+    duration: float | None = None
+    try:
+        zip_bytes, zip_name, used_seed, used_domain_key = await asyncio.to_thread(
+            _build_assignment_zip,
             student_name,
             roll_number,
             student_class,
-            domain_key=effective_domain_key,
-            seed_key=seed,
-            custom_domain=custom_domain,
+            effective_domain_key,
+            seed,
+            custom_domain,
         )
+        duration = time.monotonic() - started
 
         if custom_domain is not None and should_save and effective_domain_key:
-            save_status = dispatch_save_schema_workflow(effective_domain_key, custom_domain)
-
-        pdf_bytes = generate_pdf(
-            student_name=student_name,
-            roll_number=roll_number,
-            student_class=student_class,
-            domain_name=output.domain_name,
-            results=output.results,
-            connection_id=output.connection_id,
-        )
-
-        svg_content = generate_er_diagram_svg(output.domain)
-
-        safe_roll = re.sub(r"[^a-zA-Z0-9_-]", "_", roll_number)
-        pdf_name = f"{safe_roll}_mysql_lab.pdf"
-        svg_name = f"{safe_roll}_er_diagram.svg"
-        zip_name = f"{safe_roll}_lab_assignment.zip"
-
-        zip_buffer = io.BytesIO()
-        with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-            zf.writestr(pdf_name, pdf_bytes)
-            zf.writestr(svg_name, svg_content)
-
-        zip_buffer.seek(0)
+            save_status = await asyncio.to_thread(
+                dispatch_save_schema_workflow,
+                effective_domain_key,
+                custom_domain,
+            )
 
         headers = {
             "Content-Disposition": f'attachment; filename="{zip_name}"',
-            "X-Generation-Seed": output.seed_key,
-            "X-Domain-Key": output.domain_key,
+            "X-Generation-Seed": used_seed,
+            "X-Domain-Key": used_domain_key,
+            "X-Queue-Wait-Seconds": f"{wait_seconds:.1f}",
         }
         if save_status:
             headers["X-Schema-Save-Status"] = save_status
 
         return StreamingResponse(
-            zip_buffer,
+            io.BytesIO(zip_bytes),
             media_type="application/zip",
             headers=headers,
         )
@@ -159,6 +213,8 @@ async def generate_assignment(
             {"request": request, "error": f"Pipeline error: {exc}", "domains": _domain_options()},
             status_code=500,
         )
+    finally:
+        await generation_queue.release(ticket, duration_seconds=duration)
 
 
 @app.get("/health")

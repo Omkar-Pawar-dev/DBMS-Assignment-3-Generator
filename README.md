@@ -191,6 +191,9 @@ The app is configured for **Railway** (`railway.toml` + Docker web service + MyS
 | `GITHUB_TOKEN` | No | Fine-grained PAT (`Actions: Read and write`) to enable saving custom schemas from the web UI |
 | `GITHUB_REPO` | No | Target repository (defaults to `Omkar-Pawar-dev/DBMS-Assignment-3-Generator`) |
 | `GITHUB_REF` | No | Target branch for `save-schema.yml` (defaults to `dev`) |
+| `MAX_CONCURRENT_JOBS` | No | Max simultaneous generation jobs (defaults to `1` for low-RAM/CPU safety) |
+| `MAX_QUEUE_SIZE` | No | Max waiting users before returning `503` (defaults to `20`) |
+| `QUEUE_WAIT_TIMEOUT_SECONDS` | No | Max queue wait before returning `504` (defaults to `180`) |
 | `PORT` | No | HTTP listen port (defaults to `8000`; automatically injected by Railway) |
 
 > **Local vs Production safety:** On `dev`, `app/sql_executor.py` includes local Docker defaults (`localhost:3306`). When CI promotes `dev` → `main`, `docker-compose.yml`, internal dev logs, and local credential fallbacks are stripped automatically so production fails fast if any MySQL variable is missing.

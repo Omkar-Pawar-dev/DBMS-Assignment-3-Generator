@@ -18,7 +18,8 @@
 | 11 | Split 50 domains into auto-discovered `app/domains_data/*.json` + built-in validator (`python -m app.domains`) wired into CI | `refactor/domain-json-registry` -> `dev` | `baa772e` (merge `3106822`) | `compileall`, `python -m app.domains` (50/50 valid), YAML valid, fallback scan | Local on `dev` (awaiting push approval) |
 | 12 | Custom schema option (Builder / JSON / SQL) + optional "Save your schema to the public repository" checkbox triggering `save-schema.yml` on `dev` | `feat/custom-schema-and-save` -> `dev` | `0a80623` (merge `a7f8199`) | `compileall`, `python -m app.domains`, custom schema parser tests, workflow YAML, `node --check`, fallback scan | Local on `dev` (awaiting push approval) |
 | 13 | Light-theme landing page redesign (Warm Ivory & Forest Sage editorial hero + floating white card) | `fix/light-ivory-theme` -> `dev` | `23ff312` (merge `929cd9c`) | `node --check`, Jinja render check, ID/fallback check | Local on `dev` (awaiting push approval) |
-| 14 | Refresh `README.md` with updated features, 50 JSON domains, custom schemas, seed-only randomization, CI/CD, and Railway env vars | `docs/readme-refresh` -> `dev` | *pending commit* | Markdown link/content audit | Local on `dev` (awaiting push approval) |
+| 14 | Refresh `README.md` with updated features, 50 JSON domains, custom schemas, seed-only randomization, CI/CD, and Railway env vars | `docs/readme-refresh` -> `dev` | `8e2a617` (merge `24f768e`) | Markdown link/content audit | Local on `dev` (awaiting push approval) |
+| 15 | Add in-process FIFO generation queue (`MAX_CONCURRENT_JOBS=1`) + `GET /queue/status` + live UI queue position | `feat/generation-queue` -> `dev` | *pending commit* | `compileall`, FIFO/overflow/cancel async tests, `node --check`, fallback scan | Local on `dev` (awaiting push approval) |
 
 ## Standing Policies
 
@@ -116,8 +117,14 @@
 - Upgraded typography with `Instrument Serif` (editorial hero headline), `Plus Jakarta Sans` (body/UI), and `JetBrains Mono` (seed/schema fields).
 - Kept a single spacious centered hero above the floating card with a refined 3D cube badge, dynamic `{{ domains|length }}` eyebrow pill, 2-column Roll Number/Class row, and full parity for validation, custom schemas, GitHub save checkbox, guide modal, and motion pause toggle.
 
-### Step 14 — README Refresh
+### Step 14 — README Refresh (`8e2a617`, merged as `24f768e`)
 - Redesigned `README.md` with centered hero/badges, quick-nav links, updated feature highlights (50 JSON domains, seed-only SHA-256 randomization, custom schemas via Builder/JSON/SQL, GitHub Actions save workflow, Warm Ivory & Forest Sage UI), Mermaid pipeline diagram, compact 2-column 18-task SQL table, project tree, Railway env vars table, and `dev` -> `main` CI/CD flow.
+
+### Step 15 — In-Process FIFO Generation Queue
+- Added `app/job_queue.py` (`GenerationQueue`) with defaults tuned for low-RAM/CPU public deployment (`MAX_CONCURRENT_JOBS=1`, `MAX_QUEUE_SIZE=20`, `QUEUE_WAIT_TIMEOUT_SECONDS=180`), rolling ETA estimation, overflow rejection (`QueueFullError` -> `503` + `Retry-After: 15`), timeout (`504`), and cancellation cleanup.
+- Updated `app/main.py` to run the synchronous MySQL/PDF/SVG/ZIP pipeline inside `asyncio.to_thread(...)` so `/health` and `GET /queue/status` stay responsive while a job is running; added `X-Queue-Wait-Seconds` header.
+- Updated `app/templates/index.html` to attach a `client_ticket_id` and poll `/queue/status?ticket_id=...`, showing live queue position (`In queue (#N)`) and estimated wait time while waiting.
+- Documented the optional queue env vars in `README.md` and updated `USER_FLOWS.md` and `DECISIONS.md`.
 
 ## Future Evolution Agenda
 
