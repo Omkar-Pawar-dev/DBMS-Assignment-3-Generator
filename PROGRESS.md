@@ -17,7 +17,8 @@
 | 10 | Add optional specific Domain selector alongside seed randomization | `feat/optional-domain-selector` -> `dev` | `1744116` (merge `82c2d70`) | `compileall`, `app.main:app` import, `node --check` | Pushed to `origin/dev` |
 | 11 | Split 50 domains into auto-discovered `app/domains_data/*.json` + built-in validator (`python -m app.domains`) wired into CI | `refactor/domain-json-registry` -> `dev` | `baa772e` (merge `3106822`) | `compileall`, `python -m app.domains` (50/50 valid), YAML valid, fallback scan | Local on `dev` (awaiting push approval) |
 | 12 | Custom schema option (Builder / JSON / SQL) + optional "Save your schema to the public repository" checkbox triggering `save-schema.yml` on `dev` | `feat/custom-schema-and-save` -> `dev` | `0a80623` (merge `a7f8199`) | `compileall`, `python -m app.domains`, custom schema parser tests, workflow YAML, `node --check`, fallback scan | Local on `dev` (awaiting push approval) |
-| 13 | Light-theme landing page redesign (Warm Ivory & Forest Sage editorial hero + floating white card) | `fix/light-ivory-theme` -> `dev` | *pending commit* | `node --check`, Jinja render check, ID/fallback check | Local on `dev` (awaiting push approval) |
+| 13 | Light-theme landing page redesign (Warm Ivory & Forest Sage editorial hero + floating white card) | `fix/light-ivory-theme` -> `dev` | `23ff312` (merge `929cd9c`) | `node --check`, Jinja render check, ID/fallback check | Local on `dev` (awaiting push approval) |
+| 14 | Refresh `README.md` with updated features, 50 JSON domains, custom schemas, seed-only randomization, CI/CD, and Railway env vars | `docs/readme-refresh` -> `dev` | *pending commit* | Markdown link/content audit | Local on `dev` (awaiting push approval) |
 
 ## Standing Policies
 
@@ -110,10 +111,13 @@
 - Updated `app/templates/index.html` to add `Custom schema…` in the **Domain** selector, revealing a compact **Builder | JSON | SQL** editor (with sample loaders & `.json` file upload) plus the **Save your schema to the public repository** checkbox.
 - Updated `USER_FLOWS.md` and `DECISIONS.md`.
 
-### Step 13 — Warm Ivory & Forest Sage Light Theme
+### Step 13 — Warm Ivory & Forest Sage Light Theme (`23ff312`, merged as `929cd9c`)
 - Replaced the dark charcoal theme in `app/templates/index.html` with a sunlit warm ivory paper background (`#faf9f6`, faint dot grid & soft ambient washes), crisp white elevated card, warm alabaster inputs, and deep forest-sage accents (`#0f766e` / `#047857`).
 - Upgraded typography with `Instrument Serif` (editorial hero headline), `Plus Jakarta Sans` (body/UI), and `JetBrains Mono` (seed/schema fields).
 - Kept a single spacious centered hero above the floating card with a refined 3D cube badge, dynamic `{{ domains|length }}` eyebrow pill, 2-column Roll Number/Class row, and full parity for validation, custom schemas, GitHub save checkbox, guide modal, and motion pause toggle.
+
+### Step 14 — README Refresh
+- Redesigned `README.md` with centered hero/badges, quick-nav links, updated feature highlights (50 JSON domains, seed-only SHA-256 randomization, custom schemas via Builder/JSON/SQL, GitHub Actions save workflow, Warm Ivory & Forest Sage UI), Mermaid pipeline diagram, compact 2-column 18-task SQL table, project tree, Railway env vars table, and `dev` -> `main` CI/CD flow.
 
 ## Future Evolution Agenda
 
