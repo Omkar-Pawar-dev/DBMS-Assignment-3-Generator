@@ -356,6 +356,52 @@
                             <p id="class-error" class="err">Enter your class or division.</p>
                         </div>
 
+                        <div>
+                            <label for="seed" class="block text-xs font-medium text-slate-300 mb-1.5">
+                                Seed
+                            </label>
+                            <div class="flex gap-2">
+                                <input
+                                    type="text"
+                                    id="seed"
+                                    name="seed"
+                                    required
+                                    maxlength="64"
+                                    placeholder="Random seed"
+                                    aria-describedby="seed-hint"
+                                    data-error="seed-error"
+                                    class="field font-mono text-sm"
+                                />
+                                <button
+                                    type="button"
+                                    id="randomize-seed"
+                                    class="shrink-0 px-3.5 py-2 rounded-[0.7rem] text-xs font-medium text-zinc-200 bg-zinc-900/90 hover:bg-zinc-800 border border-white/12 hover:border-emerald-400/40 transition-colors cursor-pointer"
+                                >
+                                    Randomize
+                                </button>
+                            </div>
+                            <p id="seed-error" class="err">Enter a seed or click Randomize.</p>
+                            <p id="seed-hint" class="mt-1.5 text-[11px] text-zinc-400">
+                                Keep this seed if you want to replicate these results next time.
+                            </p>
+                        </div>
+
+                        <div>
+                            <label for="domain_key" class="block text-xs font-medium text-slate-300 mb-1.5">
+                                Domain <span class="text-zinc-500 font-normal">(optional)</span>
+                            </label>
+                            <select
+                                id="domain_key"
+                                name="domain_key"
+                                class="field cursor-pointer"
+                            >
+                                <option value="">Random (from seed)</option>
+                                {% for key, name in domains %}
+                                <option value="{{ key }}">{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
                         <div class="pt-2">
                             <button
                                 type="submit"
@@ -382,7 +428,7 @@
 
             <!-- Single Quiet Footer Link to On-Demand Guide -->
             <div class="mt-5 flex items-center justify-center gap-4 text-xs text-slate-500">
-                <span>30 domains · 18 SQL tasks</span>
+                <span>50 domains · 18 SQL tasks</span>
                 <span aria-hidden="true">·</span>
                 <button
                     type="button"
@@ -415,7 +461,7 @@
 
             <div class="space-y-5 text-sm text-slate-300 leading-relaxed">
                 <ol class="space-y-2.5 text-[13px]">
-                    <li><strong class="text-white">1. Unique seed:</strong> Your details deterministically pick 1 of 30 database domains and sample records.</li>
+                    <li><strong class="text-white">1. Seed-only randomization:</strong> Only your seed picks 1 of 50 database domains and all sample records—name, roll number, and class never affect the output.</li>
                     <li><strong class="text-white">2. Live MySQL run:</strong> Creates a fresh database and runs all 18 SQL tasks (DDL, DML, joins, aggregates, subqueries, views).</li>
                     <li><strong class="text-white">3. ZIP download:</strong> Packages both files neatly for submission.</li>
                 </ol>
@@ -425,7 +471,7 @@
 └── &lt;roll&gt;_er_diagram.svg  # ER diagram (4 main tables)</code></pre>
 
                 <p class="text-xs text-slate-400">
-                    Generation usually takes 2–6 seconds. Re-entering the exact same student details reproduces the exact same assignment.
+                    Generation usually takes 2–6 seconds. Keep the same seed if you want to replicate these exact results next time.
                 </p>
             </div>
 
@@ -471,6 +517,19 @@
             });
             card.addEventListener("pointerleave", () => {
                 card.style.transform = "";
+            });
+
+            // --- Seed Generator (defaults to a fresh random seed every load) ---
+            const seedInput = document.getElementById("seed");
+            const makeRandomSeed = () => {
+                const bytes = new Uint8Array(4);
+                crypto.getRandomValues(bytes);
+                return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+            };
+            seedInput.value = makeRandomSeed();
+            document.getElementById("randomize-seed").addEventListener("click", () => {
+                seedInput.value = makeRandomSeed();
+                seedInput.dispatchEvent(new Event("input", { bubbles: true }));
             });
 
             // --- Guide Modal ---
@@ -590,6 +649,7 @@
                     }
                     const match = (res.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/);
                     const filename = match ? match[1] : "lab_assignment.zip";
+                    const usedSeed = res.headers.get("X-Generation-Seed") || seedInput.value;
                     const url = URL.createObjectURL(await res.blob());
                     const a = document.createElement("a");
                     a.href = url;
@@ -600,7 +660,7 @@
                     setTimeout(() => URL.revokeObjectURL(url), 4000);
 
                     pFill.style.width = "100%";
-                    okBox.textContent = `Downloaded ${filename}`;
+                    okBox.textContent = `Downloaded ${filename} (seed: ${usedSeed})`;
                     okBox.classList.remove("hidden");
                 } catch (err) {
                     errBox.textContent = err.message || "Unexpected error while generating assignment.";

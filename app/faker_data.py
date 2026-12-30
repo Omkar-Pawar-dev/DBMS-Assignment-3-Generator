@@ -5,8 +5,10 @@ Ensures uniqueness per submission via a composite seed.
 
 from __future__ import annotations
 
+import hashlib
 import random
 import re
+import secrets
 from datetime import datetime, time, timedelta
 from typing import Any
 
@@ -35,10 +37,21 @@ def _parse_decimal_precision(col_type: str) -> tuple[int, int]:
     return 10, 2
 
 
-def create_unique_seed(student_name: str, roll_number: str, student_class: str) -> int:
-    """Derive a unique integer seed from student details and timestamp."""
-    raw = f"{student_name}|{roll_number}|{student_class}|{datetime.utcnow().isoformat()}"
-    return abs(hash(raw)) % (2**31)
+def derive_seed_from_key(seed_key: str) -> int:
+    """Deterministically convert a seed string into a 31-bit integer using SHA-256."""
+    digest = hashlib.sha256(seed_key.strip().encode("utf-8")).digest()
+    return int.from_bytes(digest[:4], "big") % (2**31)
+
+
+def generate_random_seed_key() -> str:
+    """Generate a fresh, unpredictable short seed token."""
+    return secrets.token_hex(4)
+
+
+def create_unique_seed(seed_key: str | None = None) -> int:
+    """Return a deterministic integer seed derived strictly from seed_key."""
+    key = (seed_key or "").strip() or generate_random_seed_key()
+    return derive_seed_from_key(key)
 
 
 def build_faker(seed: int) -> Faker:
